@@ -1,25 +1,30 @@
 export default function HeroSection() {
-  return <section className="hero wrap" aria-labelledby="hero-title">
-    <div className="hero-copy">
-      <div className="eyebrow"><i/> BIHAR KI APNI FOUR-WHEELER RIDE</div>
-      <h1 id="hero-title">Jahan jaana hai,<br/><em>RideYou karega.</em></h1>
-      <p className="intro">Local travel ho ya outstation trip — apni gaadi chuniye, pickup aur destination batayein. Booking Manager aapko availability aur final fare confirm karega.</p>
-      <div className="hero-actions">
-        <a className="cta" href="#booking">Book your ride <b>→</b></a>
-        <a className="hero-secondary" href="#vehicles">Explore cars <span>↓</span></a>
-      </div>
-      <div className="hero-trust">
-        <span>✓ No advance payment</span>
-        <span>✓ Verified four-wheelers</span>
-        <span>✓ Local support</span>
-      </div>
+  return <section className="simple-home wrap" aria-labelledby="hero-title">
+    <div className="simple-home-heading">
+      <span className="eyebrow">BIHAR KI APNI GAADI BOOKING SERVICE</span>
+      <h1 id="hero-title">RideYou mein <em>aapka swagat hai</em></h1>
+      <p>Batayein, aap kya karna chahte hain? Neeche sahi button dabayein.</p>
     </div>
-    <div className="hero-visual">
-      <img className="hero-image" src="https://imgd-ct.aeplcdn.com/1056x660/n/cw/ec/109237/toyota-innova-crysta-left-front-three-quarter5.jpeg?isig=0&q=80&wm=0" alt="White Toyota Innova Crysta, a spacious Indian family and outstation MPV" fetchPriority="high"/>
-      <div className="hero-visual-shade"/>
-      <div className="hero-photo-top"><span className="hero-live-dot"/> LOCAL & OUTSTATION RIDES</div>
-      <div className="photo-caption"><span>YOUR JOURNEY, OUR PRIORITY</span><strong>Har safar,<br/>aapke saath.</strong><small>Comfortable MPV · Family trips · Outstation rides</small></div>
-      <div className="hero-float-card"><span className="hero-float-icon">✓</span><div><strong>Easy booking</strong><small>Request first. Confirm after fare approval.</small></div></div>
+    <div className="simple-home-choices">
+      <a className="simple-choice customer-choice" href="#booking">
+        <span className="simple-choice-icon" aria-hidden="true">🚕</span>
+        <span className="simple-choice-title">Mujhe gaadi chahiye</span>
+        <span className="simple-choice-desc">Gaadi dekhein aur booking karein</span>
+        <span className="simple-choice-action">BOOKING KAREIN →</span>
+      </a>
+      <a className="simple-choice owner-choice" href="#workspace" onClick={() => {}}>
+        <span className="simple-choice-icon" aria-hidden="true">🚙</span>
+        <span className="simple-choice-title">Mere paas gaadi hai</span>
+        <span className="simple-choice-desc">Driver / gaadi malik apni gaadi jodein</span>
+        <span className="simple-choice-action">GAADI JODEIN →</span>
+      </a>
+      <a className="simple-choice admin-choice" href="#workspace">
+        <span className="simple-choice-icon" aria-hidden="true">🔐</span>
+        <span className="simple-choice-title">Admin login</span>
+        <span className="simple-choice-desc">Booking aur driver manage karein</span>
+        <span className="simple-choice-action">ADMIN KHOLEN →</span>
+      </a>
     </div>
+    <div className="simple-home-help"><span>✓</span> Bahut aasan booking · Sirf 4-wheelers · Local support</div>
   </section>;
 }
