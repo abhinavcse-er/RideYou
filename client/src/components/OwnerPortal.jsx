@@ -7,7 +7,7 @@ export default function OwnerPortal(props){
   <div className="owner-profile-heading"><div className="owner-avatar">👤</div><div className="owner-profile-copy"><h3>गाड़ी मालिक का पेज</h3><p><b>मालिक का नाम:</b> {ownerData.business_name||'आपका नाम'}</p><p><b>ईमेल:</b> {session.user?.email||authEmail}</p><span className={'owner-status-pill '+(ownerData.verification_status==='verified'?'is-verified':'')}>{ownerData.verification_status==='verified'?'✓ सत्यापित':'◷ स्थिति: Admin की जाँच बाकी'}</span></div></div>
   {notice&&<div className="notice success">{notice}</div>}{error&&<div className="notice error">{error}</div>}
   {ownerData.verification_status!=='verified'&&<div className="owner-pending-note"><b>आपकी जानकारी की जाँच चल रही है</b><p>Admin की मंजूरी मिलने के बाद आप अपनी गाड़ी जोड़ सकेंगे।</p></div>}
-  {ownerData.verification_status==='verified'&&<form className="owner-form vehicle-owner-form owner-yellow-form" onSubmit={addVehicle}>
+  <form className="owner-form vehicle-owner-form owner-yellow-form" onSubmit={addVehicle}>
    <h4>🚘 अपनी गाड़ी जोड़ें</h4><div className="owner-fields-grid">
     <label>गाड़ी का नाम<input value={vehicleForm.vehicleName} onChange={e=>setVehicleForm(v=>({...v,vehicleName:e.target.value}))} required placeholder="जैसे - Innova, Alto"/></label>
     <label>गाड़ी का प्रकार<select value={vehicleForm.vehicleClass} onChange={e=>setVehicleForm(v=>({...v,vehicleClass:e.target.value}))}>{[['hatchback','Hatchback'],['sedan','Sedan'],['suv','SUV'],['muv','MUV'],['van','Van'],['luxury','Luxury car']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
@@ -15,8 +15,8 @@ export default function OwnerPortal(props){
     <label>कितनी सीटें<select value={vehicleForm.seats} onChange={e=>setVehicleForm(v=>({...v,seats:e.target.value}))}>{[4,5,6,7,8,9,10,11,12].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
     <label>शुरुआती किराया (₹)<input type="number" min="0" value={vehicleForm.baseFare} onChange={e=>setVehicleForm(v=>({...v,baseFare:e.target.value}))} placeholder="जैसे - 1200 प्रति दिन"/></label>
     <label className="owner-photo-field">गाड़ी की फोटो<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setVehiclePhoto(e.target.files?.[0]||null)}/><small className="photo-upload-help">{vehiclePhoto?vehiclePhoto.name+' — फोटो छोटी करके अपलोड होगी।':'फोटो चुनें (JPG, PNG या WebP)'}</small></label>
-   </div><button className="submit owner-yellow-submit" disabled={authBusy}>🚘 गाड़ी जमा करें</button>
-  </form>}
+   </div><button className="submit owner-yellow-submit" disabled={authBusy||ownerData.verification_status!=='verified'}>🚘 गाड़ी जमा करें</button>
+  </form>
   <section className="owner-fleet-list"><div className="owner-fleet-heading"><h4>☷ मेरी गाड़ियाँ</h4><span>{ownerVehicles.length} गाड़ियाँ</span></div>{ownerVehicles.length?<div className="owner-fleet-table"><div className="owner-fleet-row owner-fleet-header"><b>फोटो</b><b>गाड़ी का नाम</b><b>स्थिति</b></div>{ownerVehicles.map(v=><article className="owner-fleet-row" key={v.id}><div>{v.photo_url?<img src={v.photo_url} alt={v.vehicle_name} loading="lazy"/>:<span className="owner-no-photo">🚘</span>}</div><strong>{v.vehicle_name}</strong><span className={'owner-fleet-status '+(v.status==='active'?'active':'')}>{v.status==='active'?'✓ सक्रिय':v.status||'जाँच बाकी'}</span></article>)}</div>:<div className="empty">अभी कोई गाड़ी नहीं जोड़ी गई है।</div>}</section>
   <button className="mini owner-logout" type="button" onClick={()=>authClient.auth.signOut()}>लॉगआउट</button>
  </div>:session?<div className="owner-pending-note"><b>This session is not connected to a Vehicle Owner profile.</b><p>Sign out and choose Register or Sign in with the correct owner email.</p><button className="mini" type="button" onClick={()=>authClient.auth.signOut()}>Sign out</button></div>:<>
