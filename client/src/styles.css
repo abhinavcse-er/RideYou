@@ -242,7 +242,7 @@ body{background:#fff;color:var(--ink)}
 .simple-home-heading h1{font-size:clamp(34px,5vw,54px);letter-spacing:-1.8px;margin:14px 0}
 .simple-home-heading p{margin:0;color:#536157;font-size:17px;line-height:1.6}
 .simple-home-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1000px;margin:0 auto}
-.simple-choice{display:flex;min-height:220px;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 18px;border:2px solid #dce8df;border-radius:18px;background:#f5faf6;color:#173d29;text-align:center;text-decoration:none;box-shadow:0 8px 22px #14291b0c;transition:transform .16s,border-color .16s,box-shadow .16s}
+.simple-choice{display:flex;min-height:220px;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 18px;border:2px solid #dce8df;border-radius:18px;background:#f5faf6;color:#173d29;text-align:center;text-decoration:none;box-shadow:0 8px 22px #14291b0c;transition:transform .16s,border-color .16s,box-shadow .16s;cursor:pointer;font-family:inherit}
 .simple-choice:hover{transform:translateY(-3px);border-color:#277447;box-shadow:0 14px 28px #14291b16}
 .simple-choice-icon{font-size:54px;line-height:1.1}
 .simple-choice-title{font-size:21px;font-weight:900;line-height:1.25}
