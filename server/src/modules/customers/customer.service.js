@@ -14,6 +14,45 @@ export async function registerCustomer({name,phone,password}){
  throw error;
 }
 
+export async function getOrCreateCustomerByEmail({email,authUserId,name,phone}){
+ if(!supabase)throw unavailable();
+ let query=supabase.from('customer_accounts').select('id,full_name,phone,email,auth_user_id').eq('auth_user_id',authUserId).maybeSingle();
+ let {data:customer,error}=await query;
+ if(error)throw error;
+ if(!customer){
+  const found=await supabase.from('customer_accounts').select('id,full_name,phone,email,auth_user_id').eq('email',email).maybeSingle();
+  if(found.error)throw found.error;
+  customer=found.data;
+ }
+ // Existing phone-only accounts can be linked during the one-time registration flow.
+ if(!customer&&phone){
+  const found=await supabase.from('customer_accounts').select('id,full_name,phone,email,auth_user_id').eq('phone',phone).maybeSingle();
+  if(found.error)throw found.error;
+  customer=found.data;
+ }
+ if(customer){
+  if(customer.auth_user_id&&customer.auth_user_id!==authUserId){
+   const e=new Error('Ye customer account kisi doosre verified email se linked hai.');e.status=409;throw e;
+  }
+  const {data:linked,error:linkError}=await supabase.from('customer_accounts')
+   .update({email,auth_user_id:authUserId})
+   .eq('id',customer.id).select('id,full_name,phone,email,auth_user_id').single();
+  if(linkError)throw linkError;
+  return linked;
+ }
+ if(!name||!phone){
+  const e=new Error('Customer account nahi mila. Pehle Create account karke naam aur mobile number add karein.');e.status=404;throw e;
+ }
+ const {data:created,error:createError}=await supabase.from('customer_accounts')
+  .insert({full_name:name,phone,email,auth_user_id:authUserId,password_hash:null})
+  .select('id,full_name,phone,email,auth_user_id').single();
+ if(createError?.code==='23505'){
+  const e=new Error('Is mobile number ya email se account pehle se bana hai. Sign in karein.');e.status=409;throw e;
+ }
+ if(createError)throw createError;
+ return created;
+}
+
 export async function getOrCreateCustomer({name,phone,password}){
  if(!supabase)throw unavailable();
  const {data:existing,error:lookupError}=await supabase.from('customer_accounts').select('id,full_name,phone,password_hash').eq('phone',phone).maybeSingle();
