@@ -96,7 +96,7 @@ router.post('/vehicles',requireAuth,requireRole('owner'),async(req,res,next)=>{
   }
   const {data,error}=await supabase.from('vehicles').insert({
    owner_id:owner.id,driver_id:input.driverId||null,vehicle_name:input.vehicleName,vehicle_class:input.vehicleClass,
-   registration_number:input.registrationNumber.replace(/\s+/g,'').toUpperCase(),seats:input.seats,base_fare:input.baseFare??null,status:'pending',
+   registration_number:input.registrationNumber.replace(/\s+/g,'').toUpperCase(),seats:input.seats,photo_path:input.photoPath||null,base_fare:input.baseFare??null,status:'pending',
   }).select('id,vehicle_name,vehicle_class,registration_number,seats,photo_path,base_fare,status,created_at').single();
   if(error){if(error.code==='23505')return res.status(409).json({error:'Ye registration number pehle se registered hai.'});throw error;}
   const vehicle={...data,photo_url:data.photo_path?supabase.storage.from('vehicle-photos').getPublicUrl(data.photo_path).data.publicUrl:null};
