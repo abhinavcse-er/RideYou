@@ -31,12 +31,12 @@ router.get('/dashboard',async(_req,res,next)=>{
     const [bookings,owners,drivers,vehicles]=await Promise.all([
       supabase.from('bookings').select('id,reference,customer_name,customer_phone,pickup,destination,ride_at,ride_end_at,passengers,trip_type,status,quoted_fare,vehicle_id,driver_id,created_at').order('created_at',{ascending:false}).limit(100),
       supabase.from('owners').select('id,business_name,verification_status,profile_id,created_at').order('created_at',{ascending:false}).limit(100),
-      supabase.from('drivers').select('id,full_name,phone,verification_status,active,owner_id').order('created_at',{ascending:false}).limit(100),
+      supabase.from('drivers').select('id,full_name,phone,verification_status,active,owner_id,admin_id,assigned_admin:admins(display_name)').order('created_at',{ascending:false}).limit(100),
       supabase.from('vehicles').select('id,vehicle_name,registration_number,seats,vehicle_class,status,base_fare,owner_id,driver_id').order('created_at',{ascending:false}).limit(100),
     ]);
     for(const result of [bookings,owners,drivers,vehicles])if(result.error)throw result.error;
     const rows=bookings.data||[];
-    return res.json({ok:true,stats:{
+    return res.json({ok:true,admin:req.admin,stats:{
       totalBookings:rows.length,newRequests:rows.filter(x=>x.status==='requested').length,
       awaitingAcceptance:rows.filter(x=>x.status==='quoted').length,
       activeTrips:rows.filter(x=>['assigned','started'].includes(x.status)).length,
@@ -125,10 +125,29 @@ router.post('/drivers',async(req,res,next)=>{
     const {data,error}=await supabase.from('drivers').insert({
       owner_id:parsed.data.ownerId,full_name:parsed.data.fullName,phone:parsed.data.phone,
       verification_status:'verified',active:true,
-    }).select('id,owner_id,full_name,phone,verification_status,active').single();
+    }).select('id,owner_id,admin_id,full_name,phone,verification_status,active').single();
     if(error?.code==='23505')return res.status(409).json({error:'Driver already exists.'});
     if(error)throw error;
     return res.status(201).json({ok:true,driver:data});
+  }catch(error){return next(error);}
+});
+
+
+router.patch('/drivers/:id/claim',async(req,res,next)=>{
+  try{
+    if(!uuid.safeParse(req.params.id).success)return res.status(400).json({error:'Invalid driver id.'});
+    const {data,error}=await supabase.from('drivers').update({admin_id:req.admin.id})
+      .eq('id',req.params.id).is('admin_id',null)
+      .select('id,full_name,admin_id').maybeSingle();
+    if(error)throw error;
+    if(!data){
+      const {data:existing,error:lookupError}=await supabase.from('drivers').select('id,admin_id').eq('id',req.params.id).maybeSingle();
+      if(lookupError)throw lookupError;
+      if(!existing)return res.status(404).json({error:'Driver not found.'});
+      if(existing.admin_id===req.admin.id)return res.json({ok:true,driver:existing});
+      return res.status(409).json({error:'Ye driver pehle se doosre Admin ko assigned hai.'});
+    }
+    return res.json({ok:true,driver:data});
   }catch(error){return next(error);}
 });
 
