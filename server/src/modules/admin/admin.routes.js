@@ -123,7 +123,7 @@ router.post('/drivers',async(req,res,next)=>{
     if(ownerError)throw ownerError;
     if(!owner||owner.verification_status!=='verified')return res.status(400).json({error:'Driver must be linked to a verified owner.'});
     const {data,error}=await supabase.from('drivers').insert({
-      owner_id:parsed.data.ownerId,full_name:parsed.data.fullName,phone:parsed.data.phone,
+      owner_id:parsed.data.ownerId,admin_id:req.admin.id,full_name:parsed.data.fullName,phone:parsed.data.phone,
       verification_status:'verified',active:true,
     }).select('id,owner_id,admin_id,full_name,phone,verification_status,active').single();
     if(error?.code==='23505')return res.status(409).json({error:'Driver already exists.'});
