@@ -7,7 +7,7 @@ export default function useRideYou(){
  const [vehicles,setVehicles]=useState([]),[selected,setSelected]=useState(''),[booking,setBooking]=useState(initialBooking);
  const [notice,setNotice]=useState(''),[error,setError]=useState(''),[loading,setLoading]=useState(true),[submitting,setSubmitting]=useState(false);
  const [reference,setReference]=useState(''),[lookupPhone,setLookupPhone]=useState(''),[statusResult,setStatusResult]=useState(null);
- const [customerToken,setCustomerToken]=useState(()=>localStorage.getItem('rideyou_customer_token')||''),[customerBookings,setCustomerBookings]=useState([]),[customerBusy,setCustomerBusy]=useState(false),[customerError,setCustomerError]=useState(''),[customerUser,setCustomerUser]=useState(null),[customerLogin,setCustomerLogin]=useState({phone:'',password:''});
+ const [customerToken,setCustomerToken]=useState(()=>localStorage.getItem('rideyou_customer_token')||''),[customerBookings,setCustomerBookings]=useState([]),[customerBusy,setCustomerBusy]=useState(false),[customerError,setCustomerError]=useState(''),[customerUser,setCustomerUser]=useState(null),[customerLogin,setCustomerLogin]=useState({phone:'',password:''}),[customerMode,setCustomerMode]=useState('register'),[customerRegistration,setCustomerRegistration]=useState({name:'',phone:''});
  const [workspace,setWorkspace]=useState('customer'),[session,setSession]=useState(null),[authEmail,setAuthEmail]=useState(''),[otp,setOtp]=useState(''),[authStep,setAuthStep]=useState('email'),[authBusy,setAuthBusy]=useState(false);
  const [ownerMode,setOwnerMode]=useState('register'),[ownerRegistration,setOwnerRegistration]=useState({fullName:'',businessName:'',phone:''});
  const [ownerData,setOwnerData]=useState(null),[ownerVehicles,setOwnerVehicles]=useState([]),[vehicleForm,setVehicleForm]=useState({vehicleName:'',vehicleClass:'sedan',registrationNumber:'',seats:4,baseFare:''}),[health,setHealth]=useState('checking');
@@ -87,13 +87,16 @@ export default function useRideYou(){
   if(!authClient){setError('Supabase URL aur publishable/anon key configure honi chahiye.');return;}
   const email=String(authEmail||'').trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setError('Valid email address enter karein.');return;}
+  if(workspace==='customer'&&customerMode==='register'){
+   if(!customerRegistration.name.trim()||! /^[6-9]\\d{9}$/.test(customerRegistration.phone)){setError('Naam aur valid 10-digit mobile number enter karein.');return;}
+  }
   if(workspace==='owner'&&ownerMode==='register'){
    if(!ownerRegistration.fullName.trim()||!ownerRegistration.businessName.trim()){setError('Full name aur business/owner name enter karein.');return;}
    if(!/^[6-9]\d{9}$/.test(ownerRegistration.phone)){setError('Valid 10-digit mobile number enter karein.');return;}
   }
   setAuthBusy(true);setError('');setNotice('');
   try{
-   const shouldCreateUser=workspace==='owner'&&ownerMode==='register';
+   const shouldCreateUser=(workspace==='owner'&&ownerMode==='register')||(workspace==='customer'&&customerMode==='register');
    // GitHub Pages serves the app from /RideYou/, not from the domain root.
    // Explicitly return email confirmations to the deployed app path.
    const emailRedirectTo=new URL(import.meta.env.BASE_URL||'/',window.location.origin).toString();
@@ -115,7 +118,11 @@ export default function useRideYou(){
    const {data,error:sessionError}=await authClient.auth.getSession();if(sessionError)throw sessionError;
    const verifiedSession=data.session;if(!verifiedSession)throw new Error('Verified session nahi mila. Dobara code verify karein.');
    setSession(verifiedSession);
-   if(workspace==='owner'&&ownerMode==='register'){
+   if(workspace==='customer'){
+    const payload=customerMode==='register'?customerRegistration:{};
+    const result=await api('/api/customers/email-session',{method:'POST',body:JSON.stringify(payload)},verifiedSession.access_token);
+    setCustomerToken(result.token);localStorage.setItem('rideyou_customer_token',result.token);setCustomerUser(result.customer);setCustomerError('');await loadCustomerBookings(result.token);setNotice('Customer login successful.');
+   }else if(workspace==='owner'&&ownerMode==='register'){
     const result=await api('/api/owners/register',{method:'POST',body:JSON.stringify({...ownerRegistration,email})},verifiedSession.access_token);
     setOwnerData(result.owner);setOwnerVehicles([]);setError('');setNotice(result.message||'Owner account register ho gaya hai.');
    }else if(workspace==='owner'){
@@ -139,5 +146,5 @@ export default function useRideYou(){
  }
  async function checkBooking(e){e.preventDefault();setError('');setStatusResult(null);try{const data=await api('/api/bookings/'+encodeURIComponent(reference.trim())+'?phone='+encodeURIComponent(lookupPhone));setStatusResult(data.booking);}catch(e){setError(e.message);}}
  async function acceptQuote(){setError('');try{const result=await api('/api/bookings/'+encodeURIComponent(reference.trim())+'/accept',{method:'POST',body:JSON.stringify({phone:lookupPhone})});setStatusResult(v=>({...v,...result.booking}));setNotice('Fare accepted. Admin will assign the vehicle and driver.');}catch(e){setError(e.message);}}
- return {vehicles,selected,setSelected,booking,setBooking,notice,setNotice,error,setError,loading,submitting,reference,setReference,lookupPhone,setLookupPhone,statusResult,customerToken,customerBookings,customerBusy,customerError,customerUser,customerLogin,setCustomerLogin,loginCustomer,registerCustomer,logoutCustomer,loadCustomerBookings,acceptCustomerQuote,workspace,setWorkspace,session,authEmail,setAuthEmail,otp,setOtp,authStep,setAuthStep,authBusy,ownerMode,setOwnerMode,ownerRegistration,setOwnerRegistration,ownerData,ownerVehicles,vehicleForm,setVehicleForm,health,chosen,submitBooking,sendOtp,verifyOtp,addVehicle,checkBooking,acceptQuote,authClient,adminData,adminLoading,adminError,adminBusy,refreshAdmin,quoteBooking,assignBooking,updateTripStatus,verifyOwner,approveVehicle,addDriver,submitSupportRequest};
+ return {vehicles,selected,setSelected,booking,setBooking,notice,setNotice,error,setError,loading,submitting,reference,setReference,lookupPhone,setLookupPhone,statusResult,customerToken,customerBookings,customerBusy,customerError,customerUser,customerLogin,setCustomerLogin,customerMode,setCustomerMode,customerRegistration,setCustomerRegistration,loginCustomer,registerCustomer,logoutCustomer,loadCustomerBookings,acceptCustomerQuote,workspace,setWorkspace,session,authEmail,setAuthEmail,otp,setOtp,authStep,setAuthStep,authBusy,ownerMode,setOwnerMode,ownerRegistration,setOwnerRegistration,ownerData,ownerVehicles,vehicleForm,setVehicleForm,health,chosen,submitBooking,sendOtp,verifyOtp,addVehicle,checkBooking,acceptQuote,authClient,adminData,adminLoading,adminError,adminBusy,refreshAdmin,quoteBooking,assignBooking,updateTripStatus,verifyOwner,approveVehicle,addDriver,submitSupportRequest};
 }
