@@ -267,3 +267,11 @@ body{background:#fff;color:var(--ink)}
  .simple-choice-action{margin-top:2px;padding:9px 12px;font-size:10px}
  .simple-home-help{font-size:10px;text-align:center}
 }
+
+
+/* Vehicle photo upload: simple and compact */
+.photo-upload-help{display:block;color:#758176;font-size:10px;font-weight:500;line-height:1.5;margin-top:5px}
+.owner-vehicle-card{display:flex;align-items:center;gap:13px}
+.owner-vehicle-card img{width:88px;height:66px;object-fit:cover;border-radius:7px;flex:none}
+.owner-vehicle-card>div{display:grid;gap:5px;min-width:0}
+@media(max-width:420px){.owner-vehicle-card img{width:74px;height:58px}}
