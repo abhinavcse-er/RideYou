@@ -1,5 +1,5 @@
 export default function OwnerPortal(props){
- const {session,authClient,authStep,sendOtp,verifyOtp,authEmail,setAuthEmail,otp,setOtp,error,notice,authBusy,ownerData,ownerVehicles,vehicleForm,setVehicleForm,addVehicle,ownerMode,setOwnerMode,ownerRegistration,setOwnerRegistration}=props;
+ const {session,authClient,authStep,sendOtp,verifyOtp,authEmail,setAuthEmail,otp,setOtp,error,notice,authBusy,ownerData,ownerVehicles,vehicleForm,setVehicleForm,vehiclePhoto,setVehiclePhoto,addVehicle,ownerMode,setOwnerMode,ownerRegistration,setOwnerRegistration}=props;
  const registered=Boolean(session&&ownerData);
  const switchMode=(mode)=>{setOwnerMode(mode);setOtp('');props.setAuthStep('email');props.setError('');props.setNotice('');};
  return <div className="account-panel owner-portal">
@@ -13,10 +13,11 @@ export default function OwnerPortal(props){
       <label>Vehicle name / model<input value={vehicleForm.vehicleName} onChange={e=>setVehicleForm(v=>({...v,vehicleName:e.target.value}))} required placeholder="Toyota Innova Crysta"/></label>
       <label>Vehicle class<select value={vehicleForm.vehicleClass} onChange={e=>setVehicleForm(v=>({...v,vehicleClass:e.target.value}))}>{[['hatchback','Hatchback'],['sedan','Sedan'],['suv','SUV'],['muv','MUV'],['van','Van'],['luxury','Luxury car']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
       <label>Registration number<input value={vehicleForm.registrationNumber} onChange={e=>setVehicleForm(v=>({...v,registrationNumber:e.target.value.toUpperCase()}))} required placeholder="BR-22-XX-1234"/></label>
+      <label>Gaadi ki photo (optional)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setVehiclePhoto(e.target.files?.[0]||null)}/><small className="photo-upload-help">{vehiclePhoto?vehiclePhoto.name+' — upload se pehle photo chhoti ho jayegi.':'JPG, PNG ya WebP photo chunein. Photo automatic compress hogi.'}</small></label>
       <div className="two"><label>Seats (4–12)<input type="number" min="4" max="12" value={vehicleForm.seats} onChange={e=>setVehicleForm(v=>({...v,seats:e.target.value}))}/></label><label>Starting fare (₹)<input type="number" min="0" value={vehicleForm.baseFare} onChange={e=>setVehicleForm(v=>({...v,baseFare:e.target.value}))}/></label></div>
       <button className="submit">Submit vehicle for review <span>↗</span></button>
     </form>}
-    <div className="owner-fleet-list"><div className="customer-booking-heading"><div><b>Your vehicles</b><small>{ownerVehicles.length} registered</small></div></div>{ownerVehicles.length?ownerVehicles.map(v=><article className="ride-card" key={v.id}><strong>{v.vehicle_name} · {v.registration_number}</strong><small>{v.vehicle_class||'Class pending'} · {v.status}</small></article>):<div className="empty">No vehicles registered yet.</div>}</div>
+    <div className="owner-fleet-list"><div className="customer-booking-heading"><div><b>Your vehicles</b><small>{ownerVehicles.length} registered</small></div></div>{ownerVehicles.length?ownerVehicles.map(v=><article className="ride-card owner-vehicle-card" key={v.id}>{v.photo_url&&<img src={v.photo_url} alt={v.vehicle_name} loading="lazy"/>}<div><strong>{v.vehicle_name} · {v.registration_number}</strong><small>{v.vehicle_class||'Class pending'} · {v.status}</small></div></article>):<div className="empty">No vehicles registered yet.</div>}</div>
     <button className="mini owner-logout" type="button" onClick={()=>authClient.auth.signOut()}>Sign out</button>
   </div>:session?<div className="owner-pending-note"><b>This session is not connected to a Vehicle Owner profile.</b><p>Sign out and choose Register or Sign in with the correct owner email.</p><button className="mini" type="button" onClick={()=>authClient.auth.signOut()}>Sign out</button></div>:
   <>
