@@ -41,7 +41,7 @@ export async function getOrCreateCustomerByEmail({email,authUserId,name,phone}){
   .insert({full_name:name,phone,email,auth_user_id:authUserId,password_hash:null})
   .select('id,full_name,phone,email,auth_user_id').single();
  if(createError?.code==='23505'){
-  const e=new Error('Is mobile number ya email se account pehle se bana hai. Sign in karein.');e.status=409;throw e;
+  const e=new Error('Is mobile number ka purana account hai. Email link karwane ke liye RideYou support se sampark karein.');e.status=409;throw e;
  }
  if(createError)throw createError;
  return created;
