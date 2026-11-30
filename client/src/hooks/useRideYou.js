@@ -79,7 +79,7 @@ export default function useRideYou(){
   try{const result=await api('/api/customers/login',{method:'POST',body:JSON.stringify(customerLogin)});setCustomerToken(result.token);localStorage.setItem('rideyou_customer_token',result.token);setCustomerUser(result.customer);await loadCustomerBookings(result.token);}
   catch(e){setCustomerError(e.message);}finally{setCustomerBusy(false);}
  }
- function logoutCustomer(){localStorage.removeItem('rideyou_customer_token');setCustomerToken('');setCustomerBookings([]);setCustomerUser(null);setCustomerError('');}
+ function logoutCustomer(){localStorage.removeItem('rideyou_customer_token');setCustomerToken('');setCustomerBookings([]);setCustomerUser(null);setCustomerError('');authClient?.auth.signOut();setSession(null);setAuthStep('email');setOtp('');}
  useEffect(()=>{if(customerToken)loadCustomerBookings(customerToken);},[]);
  useEffect(()=>{if(!customerToken)return;const timer=setInterval(()=>loadCustomerBookings(customerToken),20000);return()=>clearInterval(timer);},[customerToken]);
 
