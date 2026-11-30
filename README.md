@@ -51,11 +51,11 @@ Run these SQL files in Supabase SQL Editor in this exact order, after the existi
 
 1. supabase/migrations/20261128_01_admin_role.sql
 2. supabase/migrations/20261128_02_admin_operations.sql
-3. supabase/migrations/20261128_03_atomic_booking_operations.sql
+3. supabase/migrations/20261128_03_atomic_booking_operations.sql\n4. supabase/migrations/20261130_01_customer_email_otp.sql\n5. supabase/migrations/20261130_02_admin_driver_ownership.sql
 
-The first migration renames the legacy mediator enum value to admin, renames mediators to admins, and renames the booking foreign key. The second adds four-wheeler classification and customer quote acceptance fields. The third installs atomic database operations so each quote, customer acceptance, assignment and trip status update is committed together with its audit event. Existing active vehicles without an explicit four-wheeler class are made inactive until Admin verifies them.
+The first migration renames the legacy mediator enum value to admin, renames mediators to admins, and renames the booking foreign key. The second adds four-wheeler classification and customer quote acceptance fields. The third installs atomic database operations so each quote, customer acceptance, assignment and trip status update is committed together with its audit event. The fourth enables password-free customer email OTP login and links verified Supabase Auth identities to customer accounts. The fifth assigns each new driver to the Admin who registers them, restricts trip assignment to that Admin's drivers, and renames the two initial Admin display names to MD Kaif and Sujjet Kumar. Existing unassigned drivers can be claimed by an Admin in the dashboard. Existing active vehicles without an explicit four-wheeler class are made inactive until Admin verifies them.
 
-Before enabling Admin access, confirm the two intended profiles have the admin role and active rows in public.admins. Keep the existing display names Booking Manager and Booking Sahayak if those are the intended two operators.
+Before enabling Admin access, confirm the two intended profiles have the admin role and active rows in public.admins. The two initial Admin display names are MD Kaif and Sujjet Kumar. Their Supabase Auth email accounts must already exist and their profiles/admin rows must be provisioned by management; do not create Admin accounts through public signup.
 
 ## Local development and checks
 
@@ -73,7 +73,7 @@ GitHub Actions runs the server policy tests and frontend production build on pus
 - Apply and verify database migrations in Supabase.
 - Confirm the two Admin profiles and active admin records.
 - Configure Render environment variables and allowed GitHub Pages origin.
-- Configure Supabase SMS OTP delivery.
+- Configure Supabase email OTP delivery and verify the email template/code settings.
 - Run end-to-end tests with real customer, owner, driver and Admin test accounts.
 - Verify vehicle/driver conflict rejection and audit events under concurrent requests.
 - Verify Storage uploads and privacy policies before enabling photo uploads.
