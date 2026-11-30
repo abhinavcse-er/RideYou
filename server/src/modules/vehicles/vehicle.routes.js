@@ -12,7 +12,8 @@ router.get('/', async (_req, res, next) => {
       .eq('status', 'active').not('vehicle_class','is',null)
       .order('created_at', { ascending: false }).limit(100);
     if (error) throw error;
-    return res.json({ ok: true, vehicles: data || [] });
+    const vehicles=(data||[]).map(vehicle=>({...vehicle,photo_url:vehicle.photo_path?supabase.storage.from('vehicle-photos').getPublicUrl(vehicle.photo_path).data.publicUrl:null}));
+    return res.json({ ok: true, vehicles });
   } catch (error) { return next(error); }
 });
 export default router;
