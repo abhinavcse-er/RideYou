@@ -24,13 +24,7 @@ export async function getOrCreateCustomerByEmail({email,authUserId,name,phone}){
   if(found.error)throw found.error;
   customer=found.data;
  }
- // Existing phone-only accounts can be linked during the one-time registration flow.
- if(!customer&&phone){
-  const found=await supabase.from('customer_accounts').select('id,full_name,phone,email,auth_user_id').eq('phone',phone).maybeSingle();
-  if(found.error)throw found.error;
-  customer=found.data;
- }
- if(customer){
+  if(customer){
   if(customer.auth_user_id&&customer.auth_user_id!==authUserId){
    const e=new Error('Ye customer account kisi doosre verified email se linked hai.');e.status=409;throw e;
   }
