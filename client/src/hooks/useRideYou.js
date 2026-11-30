@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from '../services/api.js';
 import { authClient } from '../services/auth.js';
 import { initialBooking } from '../utils/format.js';
+import { compressVehiclePhoto } from '../utils/compressVehiclePhoto.js';
 
 export default function useRideYou(){
  const [vehicles,setVehicles]=useState([]),[selected,setSelected]=useState(''),[booking,setBooking]=useState(initialBooking);
@@ -10,7 +11,7 @@ export default function useRideYou(){
  const [customerToken,setCustomerToken]=useState(()=>localStorage.getItem('rideyou_customer_token')||''),[customerBookings,setCustomerBookings]=useState([]),[customerBusy,setCustomerBusy]=useState(false),[customerError,setCustomerError]=useState(''),[customerUser,setCustomerUser]=useState(null),[customerLogin,setCustomerLogin]=useState({phone:'',password:''}),[customerMode,setCustomerMode]=useState('register'),[customerRegistration,setCustomerRegistration]=useState({name:'',phone:''});
  const [workspace,setWorkspace]=useState('customer'),[session,setSession]=useState(null),[authEmail,setAuthEmail]=useState(''),[otp,setOtp]=useState(''),[authStep,setAuthStep]=useState('email'),[authBusy,setAuthBusy]=useState(false);
  const [ownerMode,setOwnerMode]=useState('register'),[ownerRegistration,setOwnerRegistration]=useState({fullName:'',businessName:'',phone:''});
- const [ownerData,setOwnerData]=useState(null),[ownerVehicles,setOwnerVehicles]=useState([]),[vehicleForm,setVehicleForm]=useState({vehicleName:'',vehicleClass:'sedan',registrationNumber:'',seats:4,baseFare:''}),[health,setHealth]=useState('checking');
+ const [ownerData,setOwnerData]=useState(null),[ownerVehicles,setOwnerVehicles]=useState([]),[vehicleForm,setVehicleForm]=useState({vehicleName:'',vehicleClass:'sedan',registrationNumber:'',seats:4,baseFare:''}),[vehiclePhoto,setVehiclePhoto]=useState(null),[health,setHealth]=useState('checking');
  const [adminData,setAdminData]=useState(null),[adminLoading,setAdminLoading]=useState(false),[adminError,setAdminError]=useState(''),[adminBusy,setAdminBusy]=useState(false);
  const chosen=useMemo(()=>vehicles.find(v=>v.id===selected),[vehicles,selected]),token=session?.access_token;
 
@@ -139,13 +140,31 @@ export default function useRideYou(){
  }
  async function addVehicle(e){
   e.preventDefault();setError('');setNotice('');
-  try{const result=await api('/api/owners/vehicles',{method:'POST',body:JSON.stringify(vehicleForm)},token);setOwnerVehicles(items=>[result.vehicle,...items]);setVehicleForm({vehicleName:'',vehicleClass:'sedan',registrationNumber:'',seats:4,baseFare:''});setNotice('Four-wheeler verification ke liye submit ho gayi hai.');}
-  catch(e){setError(e.message);}
+  let uploadedPath=null;
+  try{
+   let photoPath=null;
+   if(vehiclePhoto){
+    if(!session?.user?.id||!authClient)throw new Error('Photo upload ke liye owner email se login karein.');
+    const compressed=await compressVehiclePhoto(vehiclePhoto);
+    uploadedPath=session.user.id+'/'+crypto.randomUUID()+'.webp';
+    const {error:uploadError}=await authClient.storage.from('vehicle-photos').upload(uploadedPath,compressed,{contentType:'image/webp',cacheControl:'31536000',upsert:false});
+    if(uploadError)throw uploadError;
+    photoPath=uploadedPath;
+   }
+   const result=await api('/api/owners/vehicles',{method:'POST',body:JSON.stringify({...vehicleForm,photoPath})},token);
+   setOwnerVehicles(items=>[result.vehicle,...items]);
+   setVehicleForm({vehicleName:'',vehicleClass:'sedan',registrationNumber:'',seats:4,baseFare:''});
+   setVehiclePhoto(null);
+   setNotice('Gaadi ki details aur photo review ke liye submit ho gayi hain.');
+  }catch(e){
+   if(uploadedPath&&authClient){try{await authClient.storage.from('vehicle-photos').remove([uploadedPath]);}catch{}}
+   setError(e.message);
+  }
  }
  async function submitSupportRequest(payload){
   return api('/api/support',{method:'POST',body:JSON.stringify(payload)});
  }
  async function checkBooking(e){e.preventDefault();setError('');setStatusResult(null);try{const data=await api('/api/bookings/'+encodeURIComponent(reference.trim())+'?phone='+encodeURIComponent(lookupPhone));setStatusResult(data.booking);}catch(e){setError(e.message);}}
  async function acceptQuote(){setError('');try{const result=await api('/api/bookings/'+encodeURIComponent(reference.trim())+'/accept',{method:'POST',body:JSON.stringify({phone:lookupPhone})});setStatusResult(v=>({...v,...result.booking}));setNotice('Fare accepted. Admin will assign the vehicle and driver.');}catch(e){setError(e.message);}}
- return {vehicles,selected,setSelected,booking,setBooking,notice,setNotice,error,setError,loading,submitting,reference,setReference,lookupPhone,setLookupPhone,statusResult,customerToken,customerBookings,customerBusy,customerError,customerUser,customerLogin,setCustomerLogin,customerMode,setCustomerMode,customerRegistration,setCustomerRegistration,loginCustomer,registerCustomer,logoutCustomer,loadCustomerBookings,acceptCustomerQuote,workspace,setWorkspace,session,authEmail,setAuthEmail,otp,setOtp,authStep,setAuthStep,authBusy,ownerMode,setOwnerMode,ownerRegistration,setOwnerRegistration,ownerData,ownerVehicles,vehicleForm,setVehicleForm,health,chosen,submitBooking,sendOtp,verifyOtp,addVehicle,checkBooking,acceptQuote,authClient,adminData,adminLoading,adminError,adminBusy,refreshAdmin,quoteBooking,assignBooking,updateTripStatus,verifyOwner,approveVehicle,addDriver,claimDriver,submitSupportRequest};
+ return {vehicles,selected,setSelected,booking,setBooking,notice,setNotice,error,setError,loading,submitting,reference,setReference,lookupPhone,setLookupPhone,statusResult,customerToken,customerBookings,customerBusy,customerError,customerUser,customerLogin,setCustomerLogin,customerMode,setCustomerMode,customerRegistration,setCustomerRegistration,loginCustomer,registerCustomer,logoutCustomer,loadCustomerBookings,acceptCustomerQuote,workspace,setWorkspace,session,authEmail,setAuthEmail,otp,setOtp,authStep,setAuthStep,authBusy,ownerMode,setOwnerMode,ownerRegistration,setOwnerRegistration,ownerData,ownerVehicles,vehicleForm,setVehicleForm,vehiclePhoto,setVehiclePhoto,health,chosen,submitBooking,sendOtp,verifyOtp,addVehicle,checkBooking,acceptQuote,authClient,adminData,adminLoading,adminError,adminBusy,refreshAdmin,quoteBooking,assignBooking,updateTripStatus,verifyOwner,approveVehicle,addDriver,claimDriver,submitSupportRequest};
 }
