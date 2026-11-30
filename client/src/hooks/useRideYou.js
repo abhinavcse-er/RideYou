@@ -88,7 +88,7 @@ export default function useRideYou(){
   const email=String(authEmail||'').trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setError('Valid email address enter karein.');return;}
   if(workspace==='customer'&&customerMode==='register'){
-   if(!customerRegistration.name.trim()||! /^[6-9]\\d{9}$/.test(customerRegistration.phone)){setError('Naam aur valid 10-digit mobile number enter karein.');return;}
+   if(!customerRegistration.name.trim()||! /^[6-9]\d{9}$/.test(customerRegistration.phone)){setError('Naam aur valid 10-digit mobile number enter karein.');return;}
   }
   if(workspace==='owner'&&ownerMode==='register'){
    if(!ownerRegistration.fullName.trim()||!ownerRegistration.businessName.trim()){setError('Full name aur business/owner name enter karein.');return;}
