@@ -19,6 +19,7 @@ const vehicleInput = z.object({
   seats: z.coerce.number().int().min(4).max(12),
   driverId: z.string().uuid().optional().nullable(),
   baseFare: z.coerce.number().min(0).max(1000000).optional().nullable(),
+  photoPath: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$/i).optional().nullable(),
 });
 async function getOwner(profileId) {
  const {data,error}=await supabase.from('owners').select('id,business_name,verification_status').eq('profile_id',profileId).maybeSingle();
@@ -68,7 +69,9 @@ router.get('/vehicles',requireAuth,requireRole('owner'),async(req,res,next)=>{
  try{
   const owner=await getOwner(req.user.id);if(!owner)return res.status(403).json({error:'Owner profile is not configured.'});
   const {data,error}=await supabase.from('vehicles').select('id,vehicle_name,vehicle_class,registration_number,seats,photo_path,base_fare,status,created_at,driver_id').eq('owner_id',owner.id).order('created_at',{ascending:false});
-  if(error)throw error;return res.json({ok:true,vehicles:data||[]});
+  if(error)throw error;
+  const vehicles=(data||[]).map(vehicle=>({...vehicle,photo_url:vehicle.photo_path?supabase.storage.from('vehicle-photos').getPublicUrl(vehicle.photo_path).data.publicUrl:null}));
+  return res.json({ok:true,vehicles});
  }catch(error){return next(error);}
 });
 router.post('/vehicles',requireAuth,requireRole('owner'),async(req,res,next)=>{
@@ -79,6 +82,14 @@ router.post('/vehicles',requireAuth,requireRole('owner'),async(req,res,next)=>{
   if(!owner)return res.status(403).json({error:'Owner profile is not configured.'});
   if(owner.verification_status!=='verified')return res.status(403).json({error:'Vehicle add karne se pehle owner verification complete hona zaroori hai.'});
   const input=parsed.data;
+  if(input.photoPath){
+   const prefix=req.user.id+'/';
+   if(!input.photoPath.startsWith(prefix))return res.status(403).json({error:'Photo path aapke owner account se match nahi karta.'});
+   const fileName=input.photoPath.slice(prefix.length);
+   const {data:files,error:storageError}=await supabase.storage.from('vehicle-photos').list(req.user.id,{limit:100,search:fileName});
+   if(storageError)throw storageError;
+   if(!(files||[]).some(file=>file.name===fileName))return res.status(400).json({error:'Vehicle photo upload nahi mili. Dobara photo chunein.'});
+  }
   if(input.driverId){
    const {data:driver,error:driverError}=await supabase.from('drivers').select('id').eq('id',input.driverId).eq('owner_id',owner.id).eq('active',true).maybeSingle();
    if(driverError)throw driverError;if(!driver)return res.status(400).json({error:'Selected driver aapke account se linked nahi hai.'});
@@ -86,9 +97,10 @@ router.post('/vehicles',requireAuth,requireRole('owner'),async(req,res,next)=>{
   const {data,error}=await supabase.from('vehicles').insert({
    owner_id:owner.id,driver_id:input.driverId||null,vehicle_name:input.vehicleName,vehicle_class:input.vehicleClass,
    registration_number:input.registrationNumber.replace(/\s+/g,'').toUpperCase(),seats:input.seats,base_fare:input.baseFare??null,status:'pending',
-  }).select('id,vehicle_name,vehicle_class,registration_number,seats,base_fare,status,created_at').single();
+  }).select('id,vehicle_name,vehicle_class,registration_number,seats,photo_path,base_fare,status,created_at').single();
   if(error){if(error.code==='23505')return res.status(409).json({error:'Ye registration number pehle se registered hai.'});throw error;}
-  return res.status(201).json({ok:true,vehicle:data,message:'Four-wheeler verification ke liye submit ho gayi hai.'});
+  const vehicle={...data,photo_url:data.photo_path?supabase.storage.from('vehicle-photos').getPublicUrl(data.photo_path).data.publicUrl:null};
+  return res.status(201).json({ok:true,vehicle,message:'Four-wheeler verification ke liye submit ho gayi hai.'});
  }catch(error){return next(error);}
 });
 export default router;
