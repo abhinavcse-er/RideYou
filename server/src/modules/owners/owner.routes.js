@@ -22,9 +22,12 @@ const vehicleInput = z.object({
   photoPath: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$/i).optional().nullable(),
 });
 async function getOwner(profileId) {
- const {data,error}=await supabase.from('owners').select('id,business_name,verification_status').eq('profile_id',profileId).maybeSingle();
+ const {data:owner,error}=await supabase.from('owners').select('id,business_name,verification_status,profile_id').eq('profile_id',profileId).maybeSingle();
  if(error)throw error;
- return data;
+ if(!owner)return null;
+ const {data:profile,error:profileError}=await supabase.from('profiles').select('full_name,phone').eq('id',profileId).maybeSingle();
+ if(profileError)throw profileError;
+ return {...owner,full_name:profile?.full_name||null,phone:profile?.phone||null};
 }
 
 // Owner registration is completed only after Supabase has verified the supplied email OTP.
