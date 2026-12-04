@@ -30,7 +30,7 @@ router.get('/dashboard',async(_req,res,next)=>{
   try{
     const [bookings,owners,drivers,vehicles]=await Promise.all([
       supabase.from('bookings').select('id,reference,customer_name,customer_phone,pickup,destination,ride_at,ride_end_at,passengers,trip_type,status,quoted_fare,vehicle_id,driver_id,created_at').order('created_at',{ascending:false}).limit(100),
-      supabase.from('owners').select('id,business_name,verification_status,profile_id,created_at').order('created_at',{ascending:false}).limit(100),
+      supabase.from('owners').select('id,business_name,verification_status,profile_id,created_at,profiles(full_name,phone)').order('created_at',{ascending:false}).limit(100),
       supabase.from('drivers').select('id,full_name,phone,verification_status,active,owner_id,admin_id,assigned_admin:admins(display_name)').order('created_at',{ascending:false}).limit(100),
       supabase.from('vehicles').select('id,vehicle_name,registration_number,seats,vehicle_class,status,base_fare,owner_id,driver_id').order('created_at',{ascending:false}).limit(100),
     ]);
