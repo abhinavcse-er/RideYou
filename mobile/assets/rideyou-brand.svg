@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#073b2a"/><stop offset="1" stop-color="#0d6343"/></linearGradient></defs>
+<rect width="1200" height="420" rx="42" fill="url(#bg)"/>
+<path d="M60 325H1140" stroke="#f2b632" stroke-width="7" opacity=".8"/>
+<g transform="translate(70 45)">
+ <path d="M20 205l42-100q12-27 43-27h160q31 0 45 27l43 100" fill="none" stroke="#fff4dc" stroke-width="19" stroke-linejoin="round"/>
+ <path d="M65 190l26-68q7-18 27-18h150q20 0 28 18l28 68z" fill="#f2b632"/>
+ <path d="M118 108l-14 69h80v-69m20 0v69h80l-20-69" fill="#fff4dc" opacity=".92"/>
+ <circle cx="105" cy="207" r="29" fill="#082d21" stroke="#fff4dc" stroke-width="12"/>
+ <circle cx="310" cy="207" r="29" fill="#082d21" stroke="#fff4dc" stroke-width="12"/>
+ <path d="M0 255h420" stroke="#f2b632" stroke-width="10" stroke-linecap="round"/>
+ <path d="M350 245c42-35 62-71 62-110 0-29-23-52-52-52" fill="none" stroke="#f2b632" stroke-width="11" stroke-linecap="round"/>
+ <path d="M360 73l0 0" stroke="#f2b632" stroke-width="18"/>
+</g>
+<text x="540" y="180" font-family="Arial,sans-serif" font-size="112" font-weight="800" fill="#fff4dc">Ride<tspan fill="#f2b632">You</tspan></text>
+<text x="548" y="250" font-family="sans-serif" font-size="42" font-weight="700" fill="#ffffff">सफर आपका, साथ हमारा</text>
+<text x="550" y="305" font-family="Arial,sans-serif" font-size="23" letter-spacing="5" fill="#f2b632">SAFE • SIMPLE • RELIABLE</text>
+</svg>
