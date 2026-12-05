@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
-    "icon": "./assets/icon.png",
+    "icon": "./assets/rideyou-icon.png",
     "android": {
       "package": "in.rideyou.app",
       "versionCode": 2,
