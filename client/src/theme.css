@@ -416,3 +416,88 @@ h1,h2,h3,h4,strong,.logo{font-family:'Manrope','DM Sans',sans-serif}
 @keyframes ryFadeIn{from{opacity:0}to{opacity:1}}
 @media(max-width:480px){.ry-welcome-card{padding:27px 22px;border-radius:19px}.ry-welcome-brand{margin-bottom:28px;font-size:27px}.ry-welcome-actions{display:grid}.ry-welcome-actions a,.ry-welcome-actions button{width:100%}.ry-creator-credit{padding:0 12px 20px;line-height:1.7}}
 @media(prefers-reduced-motion:reduce){.ry-welcome-backdrop{animation:none}}
+
+
+/* RideYou responsive polish: accessible forms, role workspaces and app navigation */
+.ry-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ry-booking-form label{min-width:0}
+.ry-booking-form input,.ry-booking-form select,.ry-booking-form textarea,
+.owner-form input,.owner-form select,.owner-form textarea,
+.admin-actions input,.admin-actions select,.admin-driver-form input,.admin-driver-form select,
+.help-form input,.help-form textarea{
+ min-height:46px;border-radius:9px;font-size:14px;line-height:1.4;
+}
+.ry-booking-form input:focus-visible,.ry-booking-form select:focus-visible,.ry-booking-form textarea:focus-visible,
+.owner-form input:focus-visible,.owner-form select:focus-visible,.owner-form textarea:focus-visible,
+.admin-actions input:focus-visible,.admin-actions select:focus-visible,.admin-driver-form input:focus-visible,.admin-driver-form select:focus-visible,
+.help-form input:focus-visible,.help-form textarea:focus-visible,
+button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.ry-booking-form textarea,.owner-form textarea,.help-form textarea{min-height:96px}
+.ry-optional{color:var(--muted-2);font-size:10px;font-weight:500}
+.booking-account-chip{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid #365b42;border-radius:10px;background:#14291c}
+.booking-account-chip>span{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:#285b39;color:#b8efc3;font-weight:900}
+.booking-account-chip>div{display:grid;gap:3px;min-width:0;flex:1}
+.booking-account-chip b{font-size:12px;color:#eff7ed}
+.booking-account-chip small{font-size:10px;color:#a6b9a8;overflow-wrap:anywhere}
+.booking-account-chip a{color:var(--amber);font-size:10px;font-weight:800;text-decoration:none}
+.ry-mobile-nav{display:none}
+.admin-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.admin-tabs button{flex:0 0 auto;min-height:42px;padding:10px 15px;border-radius:9px}
+.admin-card,.ride-card{min-width:0;overflow-wrap:anywhere}
+.admin-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.admin-actions>*{min-width:0;flex:1 1 150px}
+.admin-driver-form{min-width:0}
+.owner-fields-grid>*{min-width:0}
+.owner-photo-field input[type=file]{padding:10px}
+.account-role-list button{min-height:64px}
+.submit,.mini,.auth-mode-switch button,.account-role-list button{touch-action:manipulation}
+@media(max-width:760px){
+ .section-wrap,.wrap{width:calc(100% - 30px)}
+ .app-shell{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ .top{padding-inline:15px}
+ .top .main-nav{display:none}
+ .hero{padding-top:30px}
+ .ry-form-grid{grid-template-columns:1fr}
+ .two{grid-template-columns:1fr 1fr;gap:10px}
+ .form{gap:13px;padding:19px 15px;border-radius:15px}
+ .form-title h3{font-size:19px}
+ .form input,.form select,.form textarea,.owner-form input,.owner-form select,.owner-form textarea{min-height:48px;font-size:16px}
+ .submit{min-height:50px;justify-content:center;gap:12px}
+ .account-hub{grid-template-columns:1fr}
+ .account-role-rail{padding:18px}
+ .account-role-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .account-role-list button{display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:91px;padding:10px 6px;text-align:center}
+ .account-role-number,.account-role-icon{display:none}
+ .account-role-copy{display:grid;gap:4px}
+ .account-role-copy b{font-size:11px}
+ .account-role-copy small{font-size:9px;line-height:1.35}
+ .account-rail-note{margin-top:13px}
+ .account-workspace{padding:18px 15px}
+ .account-workspace-head{align-items:flex-start;gap:10px}
+ .account-workspace-head h3{font-size:22px}
+ .account-panel{padding:0}
+ .owner-fields-grid{grid-template-columns:1fr}
+ .owner-fleet-table{overflow-x:auto}
+ .owner-fleet-row{min-width:420px}
+ .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-card-top{align-items:flex-start;gap:10px}
+ .admin-meta{display:flex;flex-wrap:wrap;gap:8px}
+ .admin-actions>*{flex:1 1 100%}
+ .help-faq,.help-form{min-width:0}
+ .ry-mobile-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #355443;background:rgba(9,20,14,.97);backdrop-filter:blur(16px);box-shadow:0 -10px 35px #0005}
+ .ry-mobile-nav a{display:grid;place-items:center;gap:3px;min-height:48px;border-radius:9px;color:#a9b9ac;text-decoration:none}
+ .ry-mobile-nav a:active,.ry-mobile-nav a:focus-visible{background:#1b3525;color:var(--amber)}
+ .ry-mobile-nav a span{font-size:18px;line-height:1.2}
+ .ry-mobile-nav a small{font-size:9px;font-weight:800}
+}
+@media(max-width:430px){
+ .two{grid-template-columns:1fr}
+ .account-role-list{gap:5px}
+ .account-role-list button{min-height:83px}
+ .account-role-copy b{font-size:10px}
+ .account-role-copy small{font-size:8px}
+ .admin-stats article{min-width:0;padding:12px}
+ .admin-stats strong{font-size:22px}
+ .booking-account-chip{align-items:flex-start;flex-wrap:wrap}
+ .booking-account-chip>div{flex:1 1 calc(100% - 48px)}
+}
