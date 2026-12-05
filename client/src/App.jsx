@@ -1,4 +1,5 @@
 import SiteHeader from './components/SiteHeader.jsx';
+import MobileNav from './components/MobileNav.jsx';
 import WelcomeBanner from './components/WelcomeBanner.jsx';
 import SiteFooter from './components/SiteFooter.jsx';
 import HeroSection from './components/HeroSection.jsx';
@@ -21,5 +22,6 @@ export default function App(){
   <AccountSection {...ride}/>
   <HelpSection submitSupportRequest={ride.submitSupportRequest}/>
   <SiteFooter/>
+  <MobileNav/>
  </main>;
 }
