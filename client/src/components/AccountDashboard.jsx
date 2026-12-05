@@ -5,7 +5,7 @@ import AdminPortal from './AdminPortal.jsx';
 const roles=[
   {id:'customer',number:'01',title:'Customer',description:'Book rides and follow every trip',icon:'↗'},
   {id:'owner',number:'02',title:'Vehicle Owner',description:'Register cars and manage your fleet',icon:'⌁'},
-  {id:'admin',number:'03',title:'Admin',description:'Manage bookings and operations',icon:'⌘'},
+  {id:'admin',number:'03',title:'Admin',description:'MD Kaif · Sujeet Kumar — Manage bookings and operations',icon:'⌘'},
 ];
 
 export default function AccountDashboard(props){
