@@ -35,10 +35,12 @@ jobs:
           ls -la "${ANDROID_HOME}/build-tools" 2>/dev/null || ls -la "${ANDROID_SDK_ROOT}/build-tools"
       - name: Install dependencies
         run: npm install
-      - name: Generate app icon PNG from the existing RideYou website logo
+      - name: Generate all Android icon assets from the RideYou car logo
         run: |
           npm install --no-save sharp
-          node -e "const sharp=require('sharp'); Promise.all([sharp('assets/rideyou-icon.svg').resize(1024,1024).png().toFile('assets/rideyou-icon.png'), sharp('assets/rideyou-brand.svg').png().toFile('assets/rideyou-brand.png')]).catch(e=>{console.error(e);process.exit(1)})"
+          node -e "const sharp=require('sharp'); Promise.all([sharp('assets/rideyou-icon.svg').resize(1024,1024).png().toFile('assets/rideyou-icon.png'), sharp('assets/rideyou-icon.svg').resize(1024,1024).png().toFile('assets/icon.png'), sharp('assets/rideyou-brand.svg').png().toFile('assets/rideyou-brand.png')]).catch(e=>{console.error(e);process.exit(1)})"
+          test -s assets/icon.png
+          test -s assets/rideyou-icon.png
       - name: Generate native Android project
         run: npx expo prebuild --platform android --no-install
       - name: Build standalone APK with embedded JavaScript bundle
