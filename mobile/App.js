@@ -1,33 +1,47 @@
-import React,{useEffect,useState} from 'react';
-import {SafeAreaView,View,Text,TextInput,TouchableOpacity,ScrollView,ActivityIndicator,Alert,StyleSheet,StatusBar,Image} from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {createClient} from '@supabase/supabase-js';
+import React,{useState} from 'react';
+import {SafeAreaView,View,Text,StyleSheet,StatusBar,ActivityIndicator,BackHandler,Platform,Linking} from 'react-native';
+import {WebView} from 'react-native-webview';
 
-const API=(process.env.EXPO_PUBLIC_API_URL||'https://rideyou.onrender.com').replace(/\/$/,'');
-const supabaseUrl=process.env.EXPO_PUBLIC_SUPABASE_URL||'';
-const supabaseKey=process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY||'';
-const supabase=supabaseUrl&&supabaseKey?createClient(supabaseUrl,supabaseKey,{auth:{storage:AsyncStorage,autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}}):null;
-async function request(path,options={},token){const res=await fetch(API+path,{...options,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(options.headers||{})}});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Request nahi ho payi');return data;}
-const Button=({title,onPress,light=false,disabled=false})=><TouchableOpacity disabled={disabled} onPress={onPress} style={[s.button,light&&s.lightButton,disabled&&{opacity:.55}]}><Text style={[s.buttonText,light&&s.lightText]}>{title}</Text></TouchableOpacity>;
+const SITE='https://abhinavcse-er.github.io/RideYou/';
 export default function App(){
- const [tab,setTab]=useState('home'),[email,setEmail]=useState(''),[otp,setOtp]=useState(''),[step,setStep]=useState('email'),[session,setSession]=useState(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState('');
- const [vehicles,setVehicles]=useState([]),[owner,setOwner]=useState(null),[ownerName,setOwnerName]=useState(''),[businessName,setBusinessName]=useState(''),[phone,setPhone]=useState(''),[vehicleName,setVehicleName]=useState(''),[vehicleType,setVehicleType]=useState('SUV'),[reg,setReg]=useState(''),[seats,setSeats]=useState('4'),[fare,setFare]=useState('');
- useEffect(()=>{supabase?.auth.getSession().then(({data})=>setSession(data.session));const sub=supabase?.auth.onAuthStateChange((_e,v)=>setSession(v)).data.subscription;loadVehicles();return()=>sub?.unsubscribe();},[]);
- async function loadVehicles(){try{const d=await request('/api/vehicles');setVehicles(d.vehicles||[]);}catch(e){setError(e.message);}}
- async function sendCode(){if(!supabase){setError('App build mein Supabase config nahi hai.');return;}setBusy(true);setError('');try{const {error}=await supabase.auth.signInWithOtp({email:email.trim().toLowerCase(),options:{shouldCreateUser:true}});if(error)throw error;setStep('otp');setNotice('Email par OTP bhej diya gaya hai.');}catch(e){setError(e.message);}finally{setBusy(false);}}
- async function verify(){setBusy(true);setError('');try{const {error}=await supabase.auth.verifyOtp({email:email.trim().toLowerCase(),token:otp,type:'email'});if(error)throw error;const {data}=await supabase.auth.getSession();setSession(data.session);setStep('email');setTab('home');setNotice('Login successful.');}catch(e){setError(e.message);}finally{setBusy(false);}}
- async function ownerProfile(){if(!session){setTab('login');return;}setBusy(true);try{const d=await request('/api/owners/me',{},session.access_token);setOwner(d.owner);setTab('owner');}catch(e){setOwner(null);setError(e.message);setTab('owner');}finally{setBusy(false);}}
- async function registerOwner(){if(!session){setTab('login');return;}setBusy(true);setError('');try{const d=await request('/api/owners/register',{method:'POST',body:JSON.stringify({fullName:ownerName,businessName,phone,email})},session.access_token);setOwner(d.owner);setNotice(d.message||'Owner account ban gaya.');}catch(e){setError(e.message);}finally{setBusy(false);}}
- async function addVehicle(){if(!session)return setTab('login');setBusy(true);setError('');try{await request('/api/owners/vehicles',{method:'POST',body:JSON.stringify({vehicleName,vehicleClass:vehicleType.toLowerCase(),registrationNumber:reg,seats:Number(seats),baseFare:Number(fare)})},session.access_token);setNotice('Gाड़ी जमा हो गई। Admin approval ka wait karein.');setVehicleName('');setReg('');setFare('');}catch(e){setError(e.message);}finally{setBusy(false);}}
- const Field=({label,value,onChangeText,placeholder,keyboardType})=><View style={s.field}><Text style={s.label}>{label}</Text><TextInput style={s.input} value={value} onChangeText={onChangeText} placeholder={placeholder||label} keyboardType={keyboardType||'default'} placeholderTextColor="#87948b"/></View>;
- return <SafeAreaView style={s.safe}><StatusBar barStyle="dark-content" backgroundColor="#fbfaf4"/><View style={s.header}><View style={s.brandRow}><Image source={require("./assets/rideyou-brand.png")} style={s.brandBanner} resizeMode="contain"/></View></View>
- <ScrollView contentContainerStyle={s.content}>
- {tab==='home'&&<><View style={s.hero}><Text style={s.eyebrow}>BIHAR KI APNI BOOKING SERVICE</Text><Text style={s.h1}>आपका सफर,{ '\n'}हमारी जिम्मेदारी।</Text><Text style={s.sub}>आसानी से चार पहिया गाड़ी बुक करें।</Text><Button title="गाड़ी खोजें" onPress={()=>{loadVehicles();setTab('cars')}}/><Button title="मेरे पास गाड़ी है — गाड़ी जोड़ें" light onPress={ownerProfile}/></View><View style={s.card}><Text style={s.cardTitle}>RideYou पर आपका स्वागत है</Text><Text style={s.body}>ग्राहक गाड़ी बुक करें, मालिक अपनी गाड़ी जोड़ें और एडमिन बुकिंग संभालें।</Text><Button title="ईमेल से लॉगिन" onPress={()=>setTab('login')}/></View></>}
- {tab==='login'&&<View style={s.card}><Text style={s.h2}>ईमेल से लॉगिन</Text><Field label="ईमेल पता" value={email} onChangeText={setEmail} keyboardType="email-address"/>{step==='otp'&&<Field label="ईमेल OTP" value={otp} onChangeText={setOtp} keyboardType="number-pad"/>}<Button title={busy?'कृपया रुकें':step==='otp'?'OTP सत्यापित करें':'OTP भेजें'} disabled={busy} onPress={step==='otp'?verify:sendCode}/></View>}
- {tab==='cars'&&<><Text style={s.h2}>उपलब्ध गाड़ियाँ</Text>{vehicles.length===0?<Text style={s.body}>अभी कोई गाड़ी उपलब्ध नहीं है।</Text>:vehicles.map(v=><View key={v.id} style={s.card}><Text style={s.cardTitle}>{v.vehicle_name||v.name||'चार पहिया गाड़ी'}</Text><Text style={s.body}>{v.vehicle_class||v.vehicle_type||'Car'} · {v.seats||4} सीट · ₹{v.base_fare||v.fare||'—'}</Text></View>)}</>}
- {tab==='owner'&&<View style={s.card}><Text style={s.h2}>गाड़ी मालिक का पेज</Text>{owner?<><Text style={s.body}>मालिक: {owner.full_name||owner.name||'आप'}</Text><Text style={s.body}>स्थिति: {owner.verification_status||'Admin की जाँच बाकी'}</Text></>:<><Field label="मालिक का नाम" value={ownerName} onChangeText={setOwnerName}/><Field label="व्यवसाय / मालिक का नाम" value={businessName} onChangeText={setBusinessName}/><Field label="मोबाइल नंबर" value={phone} onChangeText={setPhone} keyboardType="phone-pad"/><Button title="मालिक खाता बनाएं" onPress={registerOwner}/></>}<Text style={s.cardTitle}>अपनी गाड़ी जोड़ें</Text><Field label="गाड़ी का नाम" value={vehicleName} onChangeText={setVehicleName}/><Field label="गाड़ी का प्रकार (SUV / Sedan)" value={vehicleType} onChangeText={setVehicleType}/><Field label="गाड़ी नंबर" value={reg} onChangeText={setReg}/><Field label="कितनी सीटें" value={seats} onChangeText={setSeats} keyboardType="number-pad"/><Field label="शुरुआती किराया" value={fare} onChangeText={setFare} keyboardType="numeric"/><Button title="गाड़ी जमा करें" onPress={addVehicle}/></View>}
- {tab==='profile'&&<View style={s.card}><Text style={s.h2}>मेरा अकाउंट</Text><Text style={s.body}>{session?.user?.email||'अभी लॉगिन नहीं है'}</Text>{session?<Button title="लॉगआउट" light onPress={async()=>{await supabase?.auth.signOut();setSession(null);setTab('home')}}/>:<Button title="ईमेल से लॉगिन" onPress={()=>setTab('login')}/>}</View>}
- {!!notice&&<Text style={s.notice}>{notice}</Text>}{!!error&&<Text style={s.error}>{error}</Text>}{busy&&<ActivityIndicator color="#08613b" style={{margin:12}}/>}
- </ScrollView><View style={s.nav}>{[['home','होम'],['cars','गाड़ियाँ'],['owner','गाड़ी जोड़ें'],['profile','अकाउंट']].map(([id,label])=><TouchableOpacity key={id} onPress={()=>id==='owner'?ownerProfile():setTab(id)} style={s.navItem}><Text style={[s.navText,tab===id&&s.navActive]}>{label}</Text></TouchableOpacity>)}</View></SafeAreaView>;
+ const [loading,setLoading]=useState(true);
+ const [failed,setFailed]=useState(false);
+ const [canGoBack,setCanGoBack]=useState(false);
+ const web=React.useRef(null);
+ React.useEffect(()=>{
+  if(Platform.OS!=='android')return;
+  const sub=BackHandler.addEventListener('hardwareBackPress',()=>{
+   if(canGoBack){web.current?.goBack();return true;}
+   return false;
+  });
+  return()=>sub.remove();
+ },[canGoBack]);
+ return <SafeAreaView style={s.safe}>
+  <StatusBar barStyle="light-content" backgroundColor="#073d2b"/>
+  <View style={s.top}><Text style={s.brand}>Ride<Text style={s.gold}>You</Text></Text><Text style={s.tag}>SAFE · SIMPLE · RELIABLE</Text></View>
+  {failed?<View style={s.error}><Text style={s.errorTitle}>RideYou अभी नहीं खुल पाया</Text><Text style={s.errorBody}>Internet connection जाँचें और फिर कोशिश करें।</Text><Text onPress={()=>{setFailed(false);setLoading(true);web.current?.reload();}} style={s.retry}>फिर कोशिश करें</Text></View>:<WebView
+   ref={web}
+   source={{uri:SITE}}
+   onLoadStart={()=>setLoading(true)}
+   onLoadEnd={()=>setLoading(false)}
+   onError={()=>{setLoading(false);setFailed(true);}}
+   onHttpError={e=>{if(e.nativeEvent.statusCode>=500){setLoading(false);setFailed(true);}}}
+   onNavigationStateChange={s=>setCanGoBack(s.canGoBack)}
+   javaScriptEnabled
+   domStorageEnabled
+   sharedCookiesEnabled
+   thirdPartyCookiesEnabled
+   setSupportMultipleWindows={false}
+   allowsBackForwardNavigationGestures
+   originWhitelist={['https://*','http://*']}
+   onShouldStartLoadWithRequest={request=>{
+    if(request.url.startsWith(SITE)||request.url.startsWith('https://abhinavcse-er.github.io/'))return true;
+    if(request.url.startsWith('https://')||request.url.startsWith('mailto:')||request.url.startsWith('tel:')){Linking.openURL(request.url).catch(()=>{});return false;}
+    return false;
+   }}
+   style={s.web}
+  />}
+  {loading&&!failed&&<View pointerEvents="none" style={s.loading}><ActivityIndicator size="large" color="#d9b34c"/><Text style={s.loadingText}>RideYou तैयार हो रहा है…</Text></View>}
+ </SafeAreaView>;
 }
-const s=StyleSheet.create({safe:{flex:1,backgroundColor:'#fbfaf4'},header:{paddingHorizontal:22,paddingTop:12,paddingBottom:14,borderBottomWidth:1,borderColor:'#e8e6db',backgroundColor:'#fffdf7'},brandRow:{flexDirection:'row',alignItems:'center',gap:10},brandBanner:{width:'100%',height:104},brand:{fontSize:29,fontWeight:'900',color:'#075b38'},tag:{fontSize:11,color:'#69776d',marginTop:2},content:{padding:18,paddingBottom:34,gap:14},hero:{backgroundColor:'#edf3e8',borderRadius:22,padding:22,gap:13,borderWidth:1,borderColor:'#dbe6d7'},eyebrow:{fontSize:10,fontWeight:'900',letterSpacing:1.1,color:'#b17d00'},h1:{fontSize:32,lineHeight:40,fontWeight:'900',color:'#075b38'},sub:{fontSize:15,color:'#53645a',marginBottom:4},h2:{fontSize:23,fontWeight:'900',color:'#075b38',marginBottom:12},card:{backgroundColor:'#fff',borderRadius:18,padding:17,borderWidth:1,borderColor:'#e5e7df',gap:10},cardTitle:{fontSize:18,fontWeight:'900',color:'#1c3928'},body:{fontSize:14,lineHeight:21,color:'#5c6a60'},field:{gap:5},label:{fontSize:13,fontWeight:'800',color:'#354b3d'},input:{borderWidth:1,borderColor:'#d8ded7',borderRadius:11,paddingHorizontal:13,paddingVertical:11,fontSize:15,color:'#1d3025',backgroundColor:'#fff'},button:{backgroundColor:'#075b38',padding:14,borderRadius:12,alignItems:'center',marginTop:4},buttonText:{color:'#fff',fontWeight:'900',fontSize:15},lightButton:{backgroundColor:'#fff',borderWidth:1,borderColor:'#075b38'},lightText:{color:'#075b38'},nav:{flexDirection:'row',backgroundColor:'#fff',borderTopWidth:1,borderColor:'#e3e5dc',paddingVertical:12},navItem:{flex:1,alignItems:'center'},navText:{fontSize:12,color:'#7b877e',fontWeight:'700'},navActive:{color:'#075b38',fontWeight:'900'},notice:{color:'#075b38',fontWeight:'700'},error:{color:'#b3261e',fontWeight:'700'}});
+const s=StyleSheet.create({safe:{flex:1,backgroundColor:'#fbfaf4'},top:{height:48,backgroundColor:'#073d2b',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:10},brand:{fontSize:21,fontWeight:'900',color:'#fff'},gold:{color:'#edc75b'},tag:{fontSize:8,fontWeight:'800',letterSpacing:1,color:'#d9e6d9'},web:{flex:1,backgroundColor:'#fbfaf4'},loading:{...StyleSheet.absoluteFillObject,top:48,bottom:0,alignItems:'center',justifyContent:'center',backgroundColor:'#fbfaf4'},loadingText:{marginTop:12,color:'#075b38',fontWeight:'800'},error:{flex:1,alignItems:'center',justifyContent:'center',padding:28},errorTitle:{fontSize:21,fontWeight:'900',color:'#075b38'},errorBody:{fontSize:14,color:'#58675e',textAlign:'center',marginTop:10},retry:{marginTop:22,padding:14,backgroundColor:'#075b38',color:'#fff',overflow:'hidden',borderRadius:10,fontWeight:'800'}});
