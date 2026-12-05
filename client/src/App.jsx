@@ -1,4 +1,5 @@
 import SiteHeader from './components/SiteHeader.jsx';
+import WelcomeBanner from './components/WelcomeBanner.jsx';
 import SiteFooter from './components/SiteFooter.jsx';
 import HeroSection from './components/HeroSection.jsx';
 import HowItWorks from './components/HowItWorks.jsx';
@@ -11,6 +12,7 @@ import useRideYou from './hooks/useRideYou.js';
 export default function App(){
  const ride=useRideYou();
  return <main className="app-shell">
+  <WelcomeBanner/>
   <SiteHeader health={ride.health}/>
   <HeroSection onChooseRole={role=>{ride.setWorkspace(role);ride.setAuthStep('email');ride.setOtp('');ride.setError('');ride.setNotice('');document.getElementById('workspace')?.scrollIntoView({behavior:'smooth'});}}/>
   <VehicleSection vehicles={ride.vehicles} loading={ride.loading} error={ride.error} selected={ride.selected} onSelect={id=>ride.setSelected(id)}/>
