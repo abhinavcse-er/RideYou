@@ -35,6 +35,10 @@ jobs:
           ls -la "${ANDROID_HOME}/build-tools" 2>/dev/null || ls -la "${ANDROID_SDK_ROOT}/build-tools"
       - name: Install dependencies
         run: npm install
+      - name: Generate app icon PNG from the existing RideYou website logo
+        run: |
+          npm install --no-save sharp
+          node -e "require('sharp')('assets/icon.svg').resize(1024,1024).png().toFile('assets/icon.png')"
       - name: Generate native Android project
         run: npx expo prebuild --platform android --no-install
       - name: Build standalone APK with embedded JavaScript bundle
