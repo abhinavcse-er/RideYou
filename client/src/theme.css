@@ -390,3 +390,29 @@ h1,h2,h3,h4,strong,.logo{font-family:'Manrope','DM Sans',sans-serif}
 .top-help-link{display:inline-flex;align-items:center;justify-content:center;padding:11px 12px;border:1px solid #3f5c48;border-radius:6px;color:#d9e7d8;text-decoration:none;font-size:10px;font-weight:800;transition:background .18s,border .18s}
 .top-help-link:hover{background:#1b3323;border-color:#679072;color:var(--amber)}
 @media(max-width:760px){.top-help-link{padding:10px 9px;font-size:9px}.top-actions{gap:7px}}
+
+
+/* App launch welcome banner — shared by the website and Android WebView */
+.ry-welcome-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(3,12,7,.82);backdrop-filter:blur(10px);animation:ryFadeIn .22s ease-out}
+.ry-welcome-card{position:relative;width:min(560px,100%);padding:clamp(25px,6vw,48px);overflow:hidden;border:1px solid rgba(146,202,157,.32);border-radius:24px;background:radial-gradient(ellipse at 100% 0%,rgba(72,139,84,.27),transparent 42%),linear-gradient(145deg,#173c2a,#0d2117 76%);box-shadow:0 30px 100px #0008;color:#f3f7ef}
+.ry-welcome-card:after{content:"";position:absolute;width:240px;height:240px;right:-115px;bottom:-145px;border:1px solid #e7bd624d;border-radius:50%;box-shadow:0 0 0 22px #e7bd6210,0 0 0 46px #e7bd6209;pointer-events:none}
+.ry-welcome-close{position:absolute;right:16px;top:14px;width:38px;height:38px;border:1px solid #ffffff35;border-radius:50%;background:#ffffff12;color:#fff;font-size:25px;cursor:pointer}
+.ry-welcome-brand{display:flex;align-items:center;gap:13px;margin-bottom:35px;font:800 30px/1 'Manrope',sans-serif;letter-spacing:-1px}
+.ry-welcome-brand>span:last-child>span{color:var(--amber)}
+.ry-welcome-brand small{display:block;margin-top:8px;color:#b7c8b8;font:700 9px 'DM Sans',sans-serif;letter-spacing:2px}
+.ry-welcome-mark{display:grid;place-items:center;width:58px;height:58px;border:1px solid #e8c56b;border-radius:17px;background:#f0c66d;color:#143c28;font-size:28px}
+.ry-welcome-eyebrow{color:#f0c66d;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.ry-welcome-card h1{margin:17px 0 14px;color:#fff;font:800 clamp(34px,7vw,52px)/1.14 'Manrope',sans-serif;letter-spacing:-1.8px}
+.ry-welcome-card h1 em{color:#8ed0a0;font-style:normal}
+.ry-welcome-card p{max-width:430px;margin:0;color:#d0ded1;font-size:14px;line-height:1.8}
+.ry-welcome-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:27px}
+.ry-welcome-actions a,.ry-welcome-actions button{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:20px;padding:0 20px;border-radius:9px;font:800 13px 'DM Sans',sans-serif;text-decoration:none;cursor:pointer}
+.ry-welcome-actions a{background:#f0c66d;color:#172519;border:1px solid #f0c66d}
+.ry-welcome-actions a b{font-size:19px}
+.ry-welcome-actions button{border:1px solid #ffffff55;background:transparent;color:#fff}
+.ry-welcome-note{display:block;margin-top:22px;color:#9fb5a3;font-size:10px;letter-spacing:.4px}
+.ry-creator-credit{width:100%;padding:0 0 22px;text-align:center;color:var(--muted);font-size:11px;letter-spacing:.2px}
+.ry-creator-credit strong{color:var(--green);font-weight:800}
+@keyframes ryFadeIn{from{opacity:0}to{opacity:1}}
+@media(max-width:480px){.ry-welcome-card{padding:27px 22px;border-radius:19px}.ry-welcome-brand{margin-bottom:28px;font-size:27px}.ry-welcome-actions{display:grid}.ry-welcome-actions a,.ry-welcome-actions button{width:100%}.ry-creator-credit{padding:0 12px 20px;line-height:1.7}}
+@media(prefers-reduced-motion:reduce){.ry-welcome-backdrop{animation:none}}
