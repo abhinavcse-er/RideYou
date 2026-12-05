@@ -9,13 +9,19 @@
     "icon": "./assets/rideyou-icon.png",
     "android": {
       "package": "in.rideyou.app",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#18372d"
       },
-      "permissions": ["INTERNET"]
+      "permissions": [
+        "INTERNET"
+      ]
     },
-    "extra": { "eas": { "projectId": "" } }
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
+    }
   }
 }
