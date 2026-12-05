@@ -38,7 +38,7 @@ jobs:
       - name: Generate app icon PNG from the existing RideYou website logo
         run: |
           npm install --no-save sharp
-          node -e "require('sharp')('assets/icon.svg').resize(1024,1024).png().toFile('assets/icon.png')"
+          node -e "const sharp=require('sharp'); Promise.all([sharp('assets/rideyou-icon.svg').resize(1024,1024).png().toFile('assets/rideyou-icon.png'), sharp('assets/rideyou-brand.svg').png().toFile('assets/rideyou-brand.png')]).catch(e=>{console.error(e);process.exit(1)})"
       - name: Generate native Android project
         run: npx expo prebuild --platform android --no-install
       - name: Build standalone APK with embedded JavaScript bundle
