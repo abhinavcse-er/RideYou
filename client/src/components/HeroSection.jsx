@@ -10,7 +10,7 @@ export default function HeroSection({onChooseRole=()=>{}}) {
       </div>
       <div className="ry-hero-art" role="img" aria-label="चार पहिया SUV का चित्र">
         <div className="ry-art-sun"></div><div className="ry-art-hill ry-art-hill-back"></div><div className="ry-art-hill ry-art-hill-front"></div>
-        <svg viewBox="0 0 760 390" className="ry-car-art" aria-hidden="true">
+        <img className="ry-car-photo" src="https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1400&q=85" alt="Premium four-wheel SUV ready for a journey in India"/>\n        {/*
           <ellipse cx="390" cy="318" rx="290" ry="28" fill="#173d2a" opacity=".18"/>
           <path d="M115 257 L145 194 Q159 169 198 162 L287 145 Q321 94 378 91 L505 94 Q551 97 583 147 L642 176 Q674 191 683 229 L691 273 L660 294 L112 294 L91 275 Z" fill="#fdfdf8" stroke="#174b31" strokeWidth="9" strokeLinejoin="round"/>
           <path d="M302 145 Q330 107 379 105 L498 108 Q529 111 552 150 Z" fill="#8bb4ad" stroke="#174b31" strokeWidth="7"/>
@@ -22,7 +22,7 @@ export default function HeroSection({onChooseRole=()=>{}}) {
           <circle cx="570" cy="292" r="52" fill="#18251e"/><circle cx="570" cy="292" r="27" fill="#d8ddd5" stroke="#fff" strokeWidth="7"/>
           <path d="M355 254 H502" stroke="#d7ded6" strokeWidth="8" strokeLinecap="round"/>
           <rect x="390" y="265" width="92" height="27" rx="5" fill="#fff" stroke="#174b31" strokeWidth="3"/><text x="436" y="284" fontSize="16" fontWeight="800" textAnchor="middle" fill="#174b31">RIDEYOU</text>
-        </svg>
+        */}
         <div className="ry-art-caption"><b>आपकी यात्रा, हमारी जिम्मेदारी</b><span>बिहार में आसान चार पहिया बुकिंग</span></div>
       </div>
     </div>
