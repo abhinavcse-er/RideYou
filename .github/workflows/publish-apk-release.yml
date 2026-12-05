@@ -1,0 +1,42 @@
+name: Publish RideYou APK Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Successful Android APK build run ID"
+        required: true
+        default: "47531928612"
+      tag:
+        description: "Release tag"
+        required: true
+        default: "android-v1.0.1"
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK build artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "RideYou-Android-APK" --dir release-assets
+          APK="$(find release-assets -type f -name '*.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            echo "No .apk file found in the selected workflow artifact."
+            find release-assets -maxdepth 4 -type f -print
+            exit 1
+          fi
+          cp "$APK" RideYou-Android-v1.0.1.apk
+
+      - name: Publish public GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release create "$TAG" RideYou-Android-v1.0.1.apk             --repo "$GITHUB_REPOSITORY"             --title "RideYou Android v1.0.1"             --notes "RideYou Android APK build. Download the APK asset below and install it on your Android device."
