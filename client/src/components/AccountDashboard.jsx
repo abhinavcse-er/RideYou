@@ -8,6 +8,15 @@ const roles=[
   {id:'admin',number:'03',title:'Admin',description:'MD Kaif · Sujeet Kumar — Manage bookings and operations',icon:'⌘'},
 ];
 
+function RoleIcon({id}){
+ const shapes={
+  customer:<><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></>,
+  driver:<><path d="m5 11 1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11"/><path d="M3 11h18v7H3zM6 18v2m12-2v2"/></>,
+  admin:<><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></>,
+ };
+ return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shapes[id]}</svg>;
+}
+
 export default function AccountDashboard(props){
   const {workspace,setWorkspace,setError,setNotice}=props;
   const active=roles.find(role=>role.id===workspace)||roles[0];
@@ -38,7 +47,7 @@ export default function AccountDashboard(props){
             {roles.map(role=><button type="button" key={role.id} className={workspace===role.id?'selected':''} onClick={()=>changeRole(role.id)} aria-pressed={workspace===role.id}>
               <span className="account-role-number">{role.number}</span>
               <span className="account-role-copy"><b>{role.title}</b><small>{role.description}</small></span>
-              <span className="account-role-icon">{role.icon}</span>
+              <span className="account-role-icon"><RoleIcon id={role.id}/></span>
             </button>)}
           </nav>
           <div className="account-rail-note"><span>●</span><div><b>Private by design</b><small>Each role can access only its permitted workspace.</small></div></div>
