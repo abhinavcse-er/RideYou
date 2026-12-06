@@ -4,7 +4,7 @@ import AdminDashboard from './AdminDashboard.jsx';
 export default function AdminPortal(props){
  const {
   adminToken,adminUser,adminLogin,logoutAdmin,adminLoginBusy,adminLoginError,
-  adminData,adminLoading,adminError,adminBusy,refreshAdmin,quoteBooking,deleteAdminBooking,
+  adminData,adminLoading,adminError,adminBusy,refreshAdmin,quoteBooking,deleteAdminBooking,verifyAdminCompletion,
   assignBooking,updateTripStatus,approveVehicle,addDriver,addAdminVehicle,claimDriver,updateAdminVehicle,deleteAdminVehicle,updateAdminDriver,deleteAdminDriver,resetCustomerKey,resetDriverKey,
  }=props;
  const [selectedAdmin,setSelectedAdmin]=useState('md_kaif');
