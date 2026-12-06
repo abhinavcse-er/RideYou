@@ -22,7 +22,7 @@ router.get('/me',(req,res)=>res.json({ok:true,admin:req.admin}));
 router.get('/dashboard',async(req,res,next)=>{
   try{
     const [bookings,drivers,vehicles,customers]=await Promise.all([
-      supabase.from('bookings').select('id,reference,customer_name,customer_phone,pickup,destination,pickup_lat,pickup_lon,destination_lat,destination_lon,ride_at,ride_end_at,passengers,trip_type,status,quoted_fare,vehicle_id,driver_id,created_at').order('created_at',{ascending:false}).limit(100),
+      supabase.from('bookings').select('id,reference,customer_name,customer_phone,pickup,destination,pickup_lat,pickup_lon,destination_lat,destination_lon,ride_at,ride_end_at,passengers,trip_type,status,quoted_fare,vehicle_id,driver_id,created_at').eq('admin_id',req.admin.id).order('created_at',{ascending:false}).limit(100),
       supabase.from('drivers').select('id,profile_id,full_name,phone,verification_status,active,owner_id,admin_id,assigned_admin:admins(display_name)').is('owner_id',null).or('admin_id.is.null,admin_id.eq.'+req.admin.id).order('created_at',{ascending:false}).limit(1000),
       supabase.from('vehicles').select('id,vehicle_name,registration_number,seats,vehicle_class,status,base_fare,photo_path,admin_id,driver_id').eq('admin_id',req.admin.id).is('owner_id',null).order('created_at',{ascending:false}).limit(100),
       supabase.from('customer_accounts').select('id,full_name,phone,created_at').order('created_at',{ascending:false}).limit(1000),
@@ -117,6 +117,23 @@ router.patch('/bookings/:id/status',async(req,res,next)=>{
     if(error?.code==='P0001')return res.status(409).json({error:'This trip status transition is not allowed.'});
     if(error)throw error;
     return res.json({ok:true,booking:data});
+  }catch(error){return next(error);}
+});
+
+
+router.delete('/bookings/:id',async(req,res,next)=>{
+  try{
+    if(!uuid.safeParse(req.params.id).success)return res.status(400).json({error:'Invalid booking id.'});
+    const {data:active,error:activeError}=await supabase.from('bookings')
+      .select('id,status').eq('id',req.params.id).eq('admin_id',req.admin.id)
+      .in('status',['assigned','started']).maybeSingle();
+    if(activeError)throw activeError;
+    if(active)return res.status(409).json({error:'Assigned ya ongoing trip ko pehle safely cancel/resolve karein; abhi delete nahi kar sakte.'});
+    const {data,error}=await supabase.from('bookings').delete()
+      .eq('id',req.params.id).eq('admin_id',req.admin.id).select('id').maybeSingle();
+    if(error)throw error;
+    if(!data)return res.status(404).json({error:'Booking nahi mili ya aapke Admin account ki nahi hai.'});
+    return res.json({ok:true,deletedId:data.id});
   }catch(error){return next(error);}
 });
 
