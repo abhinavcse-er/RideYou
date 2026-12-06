@@ -1,4 +1,4 @@
-import biharHero from '../assets/rideyou-bihar-hero.svg';
+import biharHero from '../assets/rideyou-bihar-banner.webp.png';
 
 export default function HeroSection({onChooseRole=()=>{}}) {
   return <section className="ry-home" aria-labelledby="hero-title">
@@ -11,7 +11,7 @@ export default function HeroSection({onChooseRole=()=>{}}) {
         <small>सुरक्षित बुकिंग · आसान प्रक्रिया · सिर्फ चार पहिया गाड़ियाँ</small>
       </div>
       <div className="ry-hero-art" role="img" aria-label="बिहार की विरासत, नदी और चार पहिया SUV के साथ RideYou यात्रा">
-        <img className="ry-car-photo" src={biharHero} alt="बिहार की नदी और ऐतिहासिक धरोहर के पास RideYou SUV" />
+        <img className="ry-car-photo" src={biharHero} alt="RideYou का बिहार सफर बैनर" />
         <div className="ry-art-caption"><b>आपकी यात्रा, हमारी जिम्मेदारी</b><span>बिहार में आसान चार पहिया बुकिंग</span></div>
       </div>
     </div>
