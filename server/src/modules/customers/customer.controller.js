@@ -3,7 +3,7 @@ import { registerCustomer, issueCustomerSession, loginCustomer, listCustomerBook
 
 const loginSchema = z.object({
   phone: z.string().regex(/^[6-9]\d{9}$/),
-  key: z.string().min(10).max(80),
+  key: z.string().regex(/^[0-9A-Fa-f]{6}$/),
 });
 const registerSchema = z.object({
   name: z.string().trim().min(2).max(80),
