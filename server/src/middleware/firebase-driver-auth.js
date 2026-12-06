@@ -78,7 +78,7 @@ export async function requireFirebaseDriver(req, res, next) {
     req.driver = linkedDriver;
     return next();
   } catch (error) {
-    if (error?.code === 'auth/id-token-expired' || error?.code === 'auth/argument-error' || error?.code === 'auth/invalid-id-token') {
+    if (['auth/id-token-expired', 'auth/id-token-revoked', 'auth/user-disabled', 'auth/argument-error', 'auth/invalid-argument', 'auth/invalid-id-token'].includes(error?.code)) {
       return res.status(401).json({ error: 'Google sign-in expired or invalid. Please sign in again.' });
     }
     return next(error);
