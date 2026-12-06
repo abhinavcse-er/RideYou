@@ -93,11 +93,34 @@ export default function useRideYou(){
 
  async function addAdminVehicle(value){
   setAdminBusy(true);setAdminError('');
+  let uploadedPath=null;
   try{
-   await api('/api/admin/vehicles',{method:'POST',body:JSON.stringify({...value,baseFare:value.baseFare===''?null:value.baseFare})},adminToken);
+   const {photo,...vehicle}=value;
+   let photoPath=null;
+   if(photo){
+    if(!authClient)throw new Error('Vehicle photo upload ke liye Supabase public client config missing hai.');
+    const compressed=await compressVehiclePhoto(photo);
+    const signed=await api('/api/admin/vehicles/photo-upload-url',{method:'POST'},adminToken);
+    const {error:uploadError}=await authClient.storage.from('vehicle-photos').uploadToSignedUrl(
+     signed.path,signed.token,compressed,{contentType:'image/webp',cacheControl:'31536000'}
+    );
+    if(uploadError)throw uploadError;
+    uploadedPath=signed.path;
+    photoPath=signed.path;
+   }
+   await api('/api/admin/vehicles',{method:'POST',body:JSON.stringify({
+    ...vehicle,baseFare:vehicle.baseFare===''?null:vehicle.baseFare,photoPath
+   })},adminToken);
    await refreshAdmin();
    await loadVehicles({refresh:true});
-  }catch(e){setAdminError(e.message);}finally{setAdminBusy(false);}
+   return true;
+  }catch(e){
+   if(uploadedPath){
+    try{await api('/api/admin/vehicles/photo',{method:'DELETE',body:JSON.stringify({photoPath:uploadedPath})},adminToken);}catch{}
+   }
+   setAdminError(e.message);
+   return false;
+  }finally{setAdminBusy(false);}
  }
  async function claimDriver(id){return adminAction('/api/admin/drivers/'+id+'/claim',{});}
  async function updateAdminVehicle(id,value){setAdminBusy(true);setAdminError('');try{await api('/api/admin/vehicles/'+id,{method:'PATCH',body:JSON.stringify(value)},adminToken);await refreshAdmin();await loadVehicles({refresh:true});}catch(e){setAdminError(e.message);}finally{setAdminBusy(false);}}
