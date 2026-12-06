@@ -13,9 +13,9 @@ The frontend is API-driven. Booking requests and vehicle listings are fetched fr
 - **Frontend:** React 18 + Vite, responsive mobile-first UI, deployed as a static GitHub Pages website.
 - **API:** Node.js 22+ + Express, modular routes and services.
 - **Database:** Supabase PostgreSQL; the service-role key stays on the server.
-- **Driver authentication:** Firebase Authentication with Google Sign-In. An Admin must register the Driver's exact Gmail before the account can access Driver APIs; the backend verifies Firebase ID tokens with the Firebase Admin SDK and links the Firebase UID to the Driver row.
-- **Other identity flows:** The existing Admin password session is unchanged. Existing customer/legacy owner auth flows remain on their current implementation.
-- **Roles:** customer, vehicle owner, driver and admin. The legacy mediator role is migrated to admin; there is no separate mediator workspace.
+- **Customer and Driver authentication:** The API generates a unique 128-bit RideYou Key at account creation/reset. Customers register with name and mobile; Admins create Drivers with name and mobile. Login uses mobile + RideYou Key. Only the SHA-256 key hash is stored in Supabase; session tokens are also stored as hashes.
+- **Admin authentication:** The existing server-verified Admin password session is unchanged. Public Admin signup is disabled. Admins can view customer/driver profiles and reset a lost Key after checking the user's identity; old Keys are never shown again.
+- **Roles:** customer, driver and admin. Admin manages the fleet directly; there is no public Owner or separate mediator workspace.
 - **Admin security:** Admin operations require the existing signed Admin session and an active row in public.admins. Driver Google tokens cannot access Admin endpoints.
 - **Booking controls:** server-side fare quotes, customer fare acceptance, vehicle/driver assignment, trip state transitions and booking audit events.
 - **Fleet rule:** public inventory contains only active vehicles explicitly classified as four-wheelers. Vehicle class is verified by Admin before activation.
@@ -30,7 +30,7 @@ The frontend is API-driven. Booking requests and vehicle listings are fetched fr
 
 ## Admin workspace
 
-Admin signs in using the existing server-verified Admin password session. The dashboard provides booking queue, fare quoting, assignment, trip status, four-wheeler management and Driver registration. Admin registers a Driver with name, mobile number and exact Google/Gmail email; only that email can enter the Driver portal.
+Admin signs in using the existing server-verified Admin password session. The dashboard provides booking queue, fare quoting, assignment, trip status, four-wheeler management and Driver registration. Admin creates a Driver account with name and mobile number. The API generates a one-time RideYou Key, which Admin gives to the Driver. Admin can reset a lost Customer or Driver Key; doing so invalidates existing sessions.
 
 Only two existing Booking Team identities should be migrated/provisioned as Admin initially. Do not grant admin role from a public signup flow.
 
@@ -40,45 +40,42 @@ Frontend (client/.env or GitHub Actions repository variables):
 - VITE_API_URL: deployed API origin, for example your Render service URL.
 - VITE_SUPABASE_URL: Supabase project URL.
 - VITE_SUPABASE_ANON_KEY: Supabase publishable/anon key only.
-- VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_APP_ID: Firebase Web app config values (public client config, used by the Google sign-in UI).
 
 Backend (server/.env or Render environment):
 - PORT
 - CLIENT_ORIGIN (comma-separated allowed frontend origins)
 - SUPABASE_URL
 - SUPABASE_SERVICE_ROLE_KEY (server only; never expose in frontend or commit)
-- FIREBASE_PROJECT_ID
-- FIREBASE_SERVICE_ACCOUNT_JSON (full Firebase Admin service-account JSON; server-side only, never commit or add to Vite/GitHub Pages variables)
 
 ## Database migration
 
-Run these SQL files in Supabase SQL Editor in this exact order, after the existing supabase/schema.sql and 20261126_production_core.sql migrations have been applied:
+Run these SQL files in Supabase SQL Editor in this order, after the existing `supabase/schema.sql` and `20261126_production_core.sql` migrations have been applied:
 
-1. supabase/migrations/20261128_01_admin_role.sql
-2. supabase/migrations/20261128_02_admin_operations.sql
-3. supabase/migrations/20261128_03_atomic_booking_operations.sql
-4. supabase/migrations/20261128_04_customer_password_accounts.sql
-5. supabase/migrations/20261128_05_support_requests.sql
-6. supabase/migrations/20261128_06_customer_booking_read_permissions.sql
-7. supabase/migrations/20261130_01_customer_email_otp.sql
-8. supabase/migrations/20261130_02_admin_driver_ownership.sql
-9. supabase/migrations/20261130_03_vehicle_photo_storage.sql
+1. `supabase/migrations/20261128_01_admin_role.sql`
+2. `supabase/migrations/20261128_02_admin_operations.sql`
+3. `supabase/migrations/20261128_03_atomic_booking_operations.sql`
+4. `supabase/migrations/20261128_04_customer_password_accounts.sql`
+5. `supabase/migrations/20261128_05_support_requests.sql`
+6. `supabase/migrations/20261128_06_customer_booking_read_permissions.sql`
+7. `supabase/migrations/20261130_02_admin_driver_ownership.sql`
+8. `supabase/migrations/20261130_03_vehicle_photo_storage.sql`
+9. `supabase/migrations/20261206_11_rideyou_access_keys.sql`
 
-The first migration renames the legacy mediator enum value to admin, renames mediators to admins, and renames the booking foreign key. The second adds four-wheeler classification and customer quote acceptance fields. The third installs atomic database operations so each quote, customer acceptance, assignment and trip status update is committed together with its audit event. The fourth creates legacy customer account/session tables, the fifth adds support requests, and the sixth grants the trusted API role the read access needed for customer booking history. The seventh enables password-free customer email OTP login and links verified Supabase Auth identities to customer accounts. Existing phone/password-only customer accounts are not automatically linked by phone alone; this avoids account takeover. Those older accounts need support-assisted email linking. The eighth assigns each new driver to the Admin who registers them, restricts trip assignment to that Admin's drivers, and renames the two initial Admin display names to MD Kaif and Sujjet Kumar. Existing unassigned drivers can be claimed by an Admin in the dashboard. Existing active vehicles without an explicit four-wheeler class are made inactive until Admin verifies them. The ninth creates a public-read vehicle photo bucket with a 180 KB WebP limit and upload/delete policies restricted to verified owners.
+The first migration renames the legacy mediator enum value to admin, renames mediators to admins, and renames the booking foreign key. The next two add four-wheeler classification, customer quote acceptance, and atomic booking operations. The fourth creates customer accounts/sessions, the fifth adds support requests, and the sixth grants the trusted API role the read access needed for customer booking history. The seventh assigns Drivers to the Admin who creates them and renames the two initial Admin display names to MD Kaif and Sujjet Kumar. The eighth creates the vehicle photo bucket and upload/delete policies. The ninth adds RideYou Key hashes and Driver sessions, makes the old Customer password column nullable, and restricts credential tables to the server-side service role.
 
+Legacy `20261206_08_driver_email_accounts.sql` and `20261206_10_firebase_driver_auth.sql` migrations are not required for the new Key-based login. If already applied, their old columns/functions can remain unused.
 Before enabling Admin access, confirm the two intended profiles have the admin role and active rows in public.admins. The two initial Admin display names are MD Kaif and Sujjet Kumar. Their Supabase Auth email accounts must already exist and their profiles/admin rows must be provisioned by management; do not create Admin accounts through public signup.
 
-## Firebase Driver sign-in setup
+## RideYou Key sign-in
 
-1. Create a Firebase project on the no-cost Spark plan and add a Web app.
-2. In Firebase Console, open Authentication → Sign-in method and enable Google.
-3. In Authentication → Settings → Authorized domains, add `abhinavcse-er.github.io` and `localhost` for local development.
-4. Add the four `VITE_FIREBASE_*` values above as GitHub Actions repository variables so the static Pages build can initialise Firebase.
-5. In Firebase Project Settings → Service Accounts, generate a private key. Store the full JSON as the Render environment variable `FIREBASE_SERVICE_ACCOUNT_JSON` and set `FIREBASE_PROJECT_ID` to the same project ID. Never place the service-account JSON in GitHub or frontend variables.
-6. After the site and API are configured, Admin adds each Driver's exact Google email in the Admin → Drivers form. The Driver signs in with that same Google account. The backend checks the email allowlist, active/verified status, and links the first Firebase UID; a different Google identity cannot take over an already linked Driver account.
+1. Customer enters name and mobile number; the API generates a unique Key and shows it once.
+2. Admin creates Driver account with name and mobile number; the API generates a Key for the Driver.
+3. Login requires the registered mobile number and RideYou Key. No email, password, Google login or OTP is required for Customer/Driver.
+4. If a Key is lost, the user contacts Admin. Admin verifies identity and resets the Key. The old Key and active sessions are invalidated.
+5. Only a SHA-256 hash of each Key and each session token is stored in the database. The plaintext Key is returned only once to the creating/resetting Admin or Customer.
 
-The current Android APK is a WebView wrapper. Because Google blocks OAuth inside embedded WebViews, its Driver login button hands off to the system browser, where the same website Google sign-in works. A fully native in-app Google button using Android Credential Manager is a separate native integration and requires Android OAuth app setup/signing fingerprints.\n\nGoogle Sign-In does not require SMS OTP. Firebase user authentication with Google is available on the Spark plan within Firebase's no-cost usage terms; avoid enabling paid Identity Platform features for this basic flow.
-
+`supabase/migrations/20261206_11_rideyou_access_keys.sql` adds Key hashes and Driver sessions, makes the old Customer password column nullable, and restricts credential tables to the server-side service role. Apply this migration before deploying the new API. Firebase is no longer used by Customer or Driver sign-in.
+ 
 ## Local development and checks
 
 Requires Node.js 22+.
@@ -94,9 +91,8 @@ GitHub Actions runs the server policy tests and frontend production build on pus
 
 - Apply and verify database migrations in Supabase.
 - Confirm the two Admin profiles and active admin records.
-- Configure Render environment variables (including Firebase service-account JSON) and GitHub Actions repository variables for the Firebase web config.
-- Verify Firebase Google provider and Authorized domains; keep the Firebase Admin service-account private key server-side.
-- Run end-to-end tests with real customer, owner, driver and Admin test accounts.
+- Configure Render environment variables and GitHub Actions repository variables for the deployed API and Supabase public client settings.
+- Run end-to-end tests with real Customer, Driver and Admin test accounts, including Key reset and session invalidation.
 - Verify vehicle/driver conflict rejection and audit events under concurrent requests.
 - Verify Storage uploads and privacy policies before enabling photo uploads.
 - Check monitoring, backups, restore procedure, rate limits and abuse controls.

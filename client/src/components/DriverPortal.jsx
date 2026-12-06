@@ -1,13 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  getRedirectResult,
-  onAuthStateChanged,
-  signInWithPopup,
-  signInWithRedirect,
-  signOut,
-} from 'firebase/auth';
 import { api } from '../services/api.js';
-import { firebaseAuth, googleProvider, isFirebaseConfigured } from '../services/firebase.js';
 
 function displayRideTime(value) {
   const date = new Date(value);
@@ -16,56 +8,20 @@ function displayRideTime(value) {
     : date.toLocaleString('hi-IN', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-function friendlyAuthError(error) {
-  if (error?.code === 'auth/unauthorized-domain') {
-    return 'Firebase Console में abhinavcse-er.github.io domain को Authorized domains में जोड़ें।';
-  }
-  if (error?.code === 'auth/popup-blocked') {
-    return 'Popup block हो गया। दोबारा कोशिश करें या browser में popups allow करें।';
-  }
-  if (error?.code === 'auth/popup-closed-by-user') {
-    return 'Google login cancel हो गया। दोबारा कोशिश करें।';
-  }
-  return error?.message || 'Google login पूरा नहीं हो पाया।';
-}
-
 export default function DriverPortal() {
-  const [firebaseUser, setFirebaseUser] = useState(null);
-  const [authReady, setAuthReady] = useState(!firebaseAuth);
+  const [driverToken, setDriverToken] = useState(() => localStorage.getItem('rideyou_driver_token') || '');
+  const [loginDetails, setLoginDetails] = useState({ phone: '', key: '' });
   const [driver, setDriver] = useState(null);
   const [bookings, setBookings] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  useEffect(() => {
-    if (!firebaseAuth) return undefined;
-
-    let active = true;
-    const unsubscribe = onAuthStateChanged(firebaseAuth, user => {
-      if (!active) return;
-      setFirebaseUser(user);
-      setAuthReady(true);
-    });
-
-    getRedirectResult(firebaseAuth).catch(reason => {
-      if (active && reason?.code !== 'auth/no-auth-event') {
-        setError(friendlyAuthError(reason));
-      }
-    });
-
-    return () => {
-      active = false;
-      unsubscribe();
-    };
-  }, []);
-
-  async function loadDriver(user, showLoading = true) {
-    if (!user) return;
+  async function loadDriver(token, showLoading = true) {
+    if (!token) return;
     if (showLoading) setBusy(true);
     setError('');
     try {
-      const token = await user.getIdToken();
       const [profile, assigned] = await Promise.all([
         api('/api/driver/me', {}, token),
         api('/api/driver/bookings', {}, token),
@@ -73,99 +29,73 @@ export default function DriverPortal() {
       setDriver(profile.driver);
       setBookings(assigned.bookings || []);
     } catch (reason) {
+      localStorage.removeItem('rideyou_driver_token');
+      setDriverToken('');
       setDriver(null);
       setBookings([]);
-      setError(reason.message || 'Driver account verify nahi ho paya.');
+      setError(reason.message || 'Driver account verify nahi ho paya. Dobara Key se login karein.');
     } finally {
       if (showLoading) setBusy(false);
     }
   }
 
   useEffect(() => {
-    if (firebaseUser) {
-      loadDriver(firebaseUser);
-    } else {
-      setDriver(null);
-      setBookings([]);
-      setError('');
-      setNotice('');
-    }
-  }, [firebaseUser]);
+    const saved = localStorage.getItem('rideyou_driver_token');
+    if (saved) loadDriver(saved);
+  }, []);
 
-  async function login() {
+  async function login(event) {
+    event.preventDefault();
+    setBusy(true);
     setError('');
     setNotice('');
-
-    // Google blocks OAuth from embedded Android WebViews. Ask the native
-    // wrapper to open the same Driver workspace in the system browser.
-    if (window.ReactNativeWebView?.postMessage) {
-      window.ReactNativeWebView.postMessage(JSON.stringify({
-        type: 'RIDEYOU_OPEN_DRIVER_LOGIN_IN_BROWSER',
-      }));
-      setNotice('Google login ke liye supported browser khul raha hai.');
-      return;
-    }
-    if (!firebaseAuth || !isFirebaseConfigured) {
-      setError('Firebase configuration missing hai. App Admin ko Firebase project setup karna hoga.');
-      return;
-    }
-
-    setBusy(true);
     try {
-      await signInWithPopup(firebaseAuth, googleProvider);
-      setNotice('Google login successful. Driver account verify ho raha hai.');
+      const result = await api('/api/driver/login', {
+        method: 'POST',
+        body: JSON.stringify(loginDetails),
+      });
+      localStorage.setItem('rideyou_driver_token', result.token);
+      setDriverToken(result.token);
+      setLoginDetails({ phone: '', key: '' });
+      await loadDriver(result.token, false);
+      setNotice('Driver login successful.');
     } catch (reason) {
-      if (reason?.code === 'auth/popup-blocked' || reason?.code === 'auth/operation-not-supported-in-this-environment') {
-        try {
-          await signInWithRedirect(firebaseAuth, googleProvider);
-          return;
-        } catch (redirectError) {
-          setError(friendlyAuthError(redirectError));
-        }
-      } else {
-        setError(friendlyAuthError(reason));
-      }
-    } finally {
-      setBusy(false);
-    }
+      setError(reason.message || 'Mobile number ya RideYou Key sahi nahi hai.');
+    } finally { setBusy(false); }
   }
 
   async function updateTrip(booking, status) {
-    if (!firebaseUser) return;
     setBusy(true);
     setError('');
     setNotice('');
     try {
-      const token = await firebaseUser.getIdToken();
       await api('/api/driver/bookings/' + booking.id + '/status', {
         method: 'PATCH',
         body: JSON.stringify({ status }),
-      }, token);
-      await loadDriver(firebaseUser, false);
+      }, driverToken);
+      await loadDriver(driverToken, false);
       setNotice(status === 'started' ? 'Trip start mark ho gayi.' : 'Trip complete mark ho gayi.');
     } catch (reason) {
       setError(reason.message || 'Trip status update nahi ho paya.');
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
 
   async function logout() {
-    if (firebaseAuth) await signOut(firebaseAuth);
+    try { await api('/api/driver/logout', { method: 'POST' }, driverToken); } catch {}
+    localStorage.removeItem('rideyou_driver_token');
+    setDriverToken('');
     setDriver(null);
     setBookings([]);
     setError('');
     setNotice('');
   }
 
-  const accessDenied = Boolean(firebaseUser && !driver && !busy && error);
-
   return <div className="account-panel driver-portal">
     <div className="panel-title">
       <div>
         <span className="panel-kicker">DRIVER WORKSPACE</span>
         <h3>{driver ? 'Driver Dashboard' : 'Driver Login'}</h3>
-        <p>{driver ? 'Apni assigned rides dekhein aur trip status update karein.' : 'Admin se registered Google account se login karein.'}</p>
+        <p>{driver ? 'Apni assigned rides dekhein aur trip status update karein.' : 'Admin se mila mobile number aur RideYou Key enter karein.'}</p>
       </div>
       <span className="panel-icon">🚘</span>
     </div>
@@ -173,39 +103,29 @@ export default function DriverPortal() {
     {error && <div className="notice error" role="alert">{error}</div>}
     {notice && <div className="notice success" role="status">{notice}</div>}
 
-    {!firebaseUser ? <div className="owner-form driver-login-form">
-      {!isFirebaseConfigured && <div className="notice error">Firebase project configuration abhi add nahi hui hai.</div>}
-      <button className="submit" type="button" onClick={login} disabled={busy || !authReady || !isFirebaseConfigured}>
-        {busy ? 'कृपया रुकें…' : 'Google से Driver Login'} <span>↗</span>
-      </button>
-      <p className="account-helper">पहले Admin आपके Gmail को Driver account में register करेगा। Login के लिए password या OTP नहीं चाहिए।</p>
-    </div> : <div className="driver-dashboard">
-      {busy && !driver ? <div className="empty">Google account verify ho raha hai…</div> : driver ? <>
-        <div className="customer-account-bar">
-          <div><small>DRIVER ACCOUNT</small><strong>{driver.fullName}</strong><span>{driver.phone} · {driver.email}</span></div>
-          <button className="mini" type="button" onClick={logout}>Logout</button>
-        </div>
-        <div className="customer-booking-heading">
-          <div><b>मेरी assigned rides</b><small>{bookings.length} active trip(s)</small></div>
-          <button className="mini" type="button" disabled={busy} onClick={() => loadDriver(firebaseUser)}>Refresh</button>
-        </div>
-        {bookings.length ? bookings.map(booking => <article className="ride-card customer-ride driver-trip-card" key={booking.id}>
-          <div className="ride-card-head"><span className="panel-kicker">{booking.reference}</span><span className="ride-status">{booking.status === 'started' ? 'Trip चल रही है' : 'नई assigned ride'}</span></div>
-          <strong>{booking.pickup} <span>→</span> {booking.destination}</strong>
-          <div className="customer-ride-meta"><span>{displayRideTime(booking.ride_at)}</span><span>{booking.passengers} passenger(s)</span><span>{booking.trip_type}</span></div>
-          {booking.vehicles && <p className="assigned">गाड़ी: {booking.vehicles.vehicle_name} · {booking.vehicles.registration_number}</p>}
-          <button className="submit driver-trip-action" type="button" disabled={busy} onClick={() => updateTrip(booking, booking.status === 'assigned' ? 'started' : 'completed')}>
-            {booking.status === 'assigned' ? 'यात्रा शुरू करें' : 'यात्रा पूरी करें'}
-          </button>
-        </article>) : <div className="empty customer-empty">अभी कोई active ride assign नहीं हुई है। नई booking मिलने पर यहाँ दिखेगी।</div>}
-      </> : <div className="driver-access-denied">
-        <div className="empty">
-          {accessDenied
-            ? 'इस Gmail को Admin ने Driver के रूप में register नहीं किया है। Admin से यही Gmail जोड़ने को कहें।'
-            : 'Driver profile load हो रहा है…'}
-        </div>
-        <button className="mini" type="button" onClick={logout}>दूसरे Google account से लॉगइन करें</button>
-      </div>}
+    {!driver ? <form className="owner-form driver-login-form" onSubmit={login}>
+      <label>Mobile number<input value={loginDetails.phone} onChange={e => setLoginDetails(v => ({ ...v, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))} required pattern="[6-9][0-9]{9}" maxLength="10" inputMode="numeric" autoComplete="tel" placeholder="Registered 10-digit mobile"/></label>
+      <label>RideYou Key<input value={loginDetails.key} onChange={e => setLoginDetails(v => ({ ...v, key: e.target.value.toUpperCase() }))} required maxLength="40" autoCapitalize="characters" autoComplete="off" placeholder="RY-XXXX-XXXX-..."/></label>
+      <button className="submit" type="submit" disabled={busy}>{busy ? 'कृपया रुकें…' : 'Driver Login'} <span>↗</span></button>
+      <p className="account-helper">Driver account Admin banata hai. Key bhoolne par Admin/Booking Manager se sampark karein.</p>
+    </form> : <div className="driver-dashboard">
+      <div className="customer-account-bar">
+        <div><small>DRIVER ACCOUNT</small><strong>{driver.fullName}</strong><span>{driver.phone}</span></div>
+        <button className="mini" type="button" onClick={logout}>Logout</button>
+      </div>
+      <div className="customer-booking-heading">
+        <div><b>मेरी assigned rides</b><small>{bookings.length} active trip(s)</small></div>
+        <button className="mini" type="button" disabled={busy} onClick={() => loadDriver(driverToken)}>Refresh</button>
+      </div>
+      {bookings.length ? bookings.map(booking => <article className="ride-card customer-ride driver-trip-card" key={booking.id}>
+        <div className="ride-card-head"><span className="panel-kicker">{booking.reference}</span><span className="ride-status">{booking.status === 'started' ? 'Trip चल रही है' : 'नई assigned ride'}</span></div>
+        <strong>{booking.pickup} <span>→</span> {booking.destination}</strong>
+        <div className="customer-ride-meta"><span>{displayRideTime(booking.ride_at)}</span><span>{booking.passengers} passenger(s)</span><span>{booking.trip_type}</span></div>
+        {booking.vehicles && <p className="assigned">गाड़ी: {booking.vehicles.vehicle_name} · {booking.vehicles.registration_number}</p>}
+        <button className="submit driver-trip-action" type="button" disabled={busy} onClick={() => updateTrip(booking, booking.status === 'assigned' ? 'started' : 'completed')}>
+          {booking.status === 'assigned' ? 'यात्रा शुरू करें' : 'यात्रा पूरी करें'}
+        </button>
+      </article>) : <div className="empty customer-empty">अभी कोई active ride assign नहीं हुई है। नई booking मिलने पर यहाँ दिखेगी।</div>}
     </div>}
   </div>;
 }
