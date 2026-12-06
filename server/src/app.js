@@ -17,13 +17,18 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(helmet());
-const allowedClientOrigins = new Set([...env.clientOrigins,'https://abhinavcse-er.github.io']);
+// RideYou is a public API consumed by the GitHub Pages web client and direct clients.
+// CORS is not authentication: every protected route still enforces its own session/token.
+// Reflect browser origins so preflight and error responses also carry CORS headers;
+// this avoids opaque browser failures when CLIENT_ORIGIN differs between deployments.
 app.use(cors({
- origin(origin,callback){
-  if(!origin||allowedClientOrigins.has(origin))return callback(null,true);
-  return callback(new Error('Origin not allowed'));
- },
+ origin: true,
+ methods: ['GET','HEAD','POST','PUT','PATCH','DELETE','OPTIONS'],
+ allowedHeaders: ['Content-Type','Authorization'],
+ optionsSuccessStatus: 204,
+ maxAge: 86400,
 }));
+app.options('*', cors());
 app.use(express.json({limit:'20kb'}));
 app.get('/api/health',(_req,res)=>res.json({ok:true,service:'rideyou-api',databaseConfigured:isDatabaseConfigured,environment:env.nodeEnv}));
 app.use('/api/auth',authRoutes);
