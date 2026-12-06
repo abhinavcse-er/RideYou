@@ -10,9 +10,8 @@ function displayRideTime(value) {
 
 export default function DriverPortal({ authClient, session }) {
   const [driverSession, setDriverSession] = useState(null);
-  const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [step, setStep] = useState('email');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
   const [driver, setDriver] = useState(null);
   const [bookings, setBookings] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -51,7 +50,7 @@ export default function DriverPortal({ authClient, session }) {
     }
   }, [accessToken]);
 
-  async function sendCode(event) {
+  async function login(event) {
     event.preventDefault();
     setError('');
     setNotice('');
@@ -59,49 +58,28 @@ export default function DriverPortal({ authClient, session }) {
       setError('Driver login service abhi configure nahi hai.');
       return;
     }
-    const cleanEmail = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setError('Valid driver email enter karein.');
+    const digits = phone.replace(/\D/g, '').slice(0, 10);
+    if (!/^[6-9][0-9]{9}$/.test(digits)) {
+      setError('Valid 10-digit mobile number enter karein.');
+      return;
+    }
+    if (!password) {
+      setError('Admin se mila password enter karein.');
       return;
     }
     setBusy(true);
     try {
-      const emailRedirectTo = new URL(import.meta.env.BASE_URL || '/', window.location.origin).toString();
-      const { error: authError } = await authClient.auth.signInWithOtp({
-        email: cleanEmail,
-        options: { shouldCreateUser: false, emailRedirectTo },
-      });
-      if (authError) throw authError;
-      setEmail(cleanEmail);
-      setStep('code');
-      setNotice('Agar email Driver account ke saath registered hai, verification code bhej diya gaya hai.');
-    } catch (e) {
-      setError(e.message || 'Login code send nahi ho paya.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function verifyCode(event) {
-    event.preventDefault();
-    if (!authClient) return;
-    setBusy(true);
-    setError('');
-    setNotice('');
-    try {
-      const { data, error: authError } = await authClient.auth.verifyOtp({
-        email: email.trim().toLowerCase(),
-        token: code.trim(),
-        type: 'email',
+      const { data, error: authError } = await authClient.auth.signInWithPassword({
+        phone: '+91' + digits,
+        password,
       });
       if (authError) throw authError;
       if (!data.session?.access_token) throw new Error('Driver login session nahi mila.');
       setDriverSession(data.session);
-      setStep('email');
-      setCode('');
-      setNotice('Login verify ho gaya. Driver details load ho rahi hain.');
+      setPassword('');
+      setNotice('Login successful. Driver details load ho rahi hain.');
     } catch (e) {
-      setError(e.message || 'Verification code galat ya expire ho gaya.');
+      setError('Mobile number ya password sahi nahi hai.');
     } finally {
       setBusy(false);
     }
@@ -131,9 +109,8 @@ export default function DriverPortal({ authClient, session }) {
     setDriverSession(null);
     setDriver(null);
     setBookings([]);
-    setEmail('');
-    setCode('');
-    setStep('email');
+    setPhone('');
+    setPassword('');
     setError('');
     setNotice('');
   }
@@ -143,7 +120,7 @@ export default function DriverPortal({ authClient, session }) {
       <div>
         <span className="panel-kicker">DRIVER WORKSPACE</span>
         <h3>{driver ? 'Driver Dashboard' : 'Driver Login'}</h3>
-        <p>{driver ? 'Apni assigned rides dekhein aur trip status update karein.' : 'Sirf Admin se mile Driver account ke registered email se login karein.'}</p>
+        <p>{driver ? 'Apni assigned rides dekhein aur trip status update karein.' : 'Admin se mila mobile number aur password daal kar login karein.'}</p>
       </div>
       <span className="panel-icon">🚘</span>
     </div>
@@ -151,17 +128,17 @@ export default function DriverPortal({ authClient, session }) {
     {error && <div className="notice error" role="alert">{error}</div>}
     {notice && <div className="notice success" role="status">{notice}</div>}
 
-    {!accessToken ? <form className="owner-form driver-login-form" onSubmit={step === 'email' ? sendCode : verifyCode}>
-      <label>Driver email address
-        <input type="email" value={email} onChange={event => setEmail(event.target.value)} required maxLength="254" autoComplete="email" placeholder="driver@example.com" />
+    {!accessToken ? <form className="owner-form driver-login-form" onSubmit={login}>
+      <label>मोबाइल नंबर
+        <input type="tel" value={phone} onChange={event => setPhone(event.target.value.replace(/\D/g, '').slice(0, 10))} required minLength="10" maxLength="10" inputMode="numeric" autoComplete="tel" placeholder="10 अंकों का मोबाइल नंबर" />
       </label>
-      {step === 'code' && <label>Email par aaya verification code
-        <input value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 8))} required inputMode="numeric" autoComplete="one-time-code" placeholder="Code enter karein" />
-      </label>}
+      <label>Admin द्वारा दिया गया password
+        <input type="password" value={password} onChange={event => setPassword(event.target.value)} required autoComplete="current-password" placeholder="अपना Driver password लिखें" />
+      </label>
       <button className="submit" disabled={busy}>
-        {busy ? 'कृपया रुकें…' : step === 'email' ? 'Driver login code भेजें' : 'Code verify करके login करें'} <span>↗</span>
+        {busy ? 'कृपया रुकें…' : 'ड्राइवर लॉगिन'} <span>↗</span>
       </button>
-      <p className="account-helper">Driver account Admin द्वारा पहले से बनाया और verify किया होना चाहिए। नया Driver account यहाँ से नहीं बनेगा।</p>
+      <p className="account-helper">Email या OTP की जरूरत नहीं। नया Driver account सिर्फ Admin बना सकता है।</p>
     </form> : <div className="driver-dashboard">
       {busy && !driver ? <div className="empty">Driver profile check ho raha hai…</div> : driver ? <>
         <div className="customer-account-bar">
@@ -182,8 +159,8 @@ export default function DriverPortal({ authClient, session }) {
           </button>
         </article>) : <div className="empty customer-empty">अभी कोई active ride assign नहीं हुई है। नई booking मिलने पर यहाँ दिखेगी।</div>}
       </> : <div className="driver-access-denied">
-        <div className="empty">यह email किसी active और verified Driver profile से जुड़ा नहीं है। Admin से अपना Driver account link और activate करवाएँ।</div>
-        <button className="mini" type="button" onClick={logout}>दूसरे Driver email से लॉगइन करें</button>
+        <div className="empty">यह Supabase session किसी active और verified Driver account से जुड़ा नहीं है।</div>
+        <button className="mini" type="button" onClick={logout}>दूसरे Driver account से लॉगइन करें</button>
       </div>}
     </div>}
   </div>;
