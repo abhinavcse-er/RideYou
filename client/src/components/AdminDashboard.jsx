@@ -22,8 +22,8 @@ export default function AdminDashboard({data,loading,error,onRefresh,onQuote,onA
   setAssignErrors(current=>({...current,[booking.id]:''}));
  };
  const getAssignmentEndAt=booking=>{
-  const assignment=assignments[booking.id]||{};
-  return indiaDateTimeToIso(assignment.endDate??toIndiaDateInput(booking.ride_at),assignment.endTime||'');
+  const assignment=assignmentFor(booking);
+  return indiaDateTimeToIso(assignment.endDate,assignment.endTime);
  };
  return <div className="admin-shell">
   <div className="admin-head"><div><span className="eyebrow">RIDEYOU CONTROL ROOM</span><h3>Operations <em>overview</em></h3><p>Bookings, customers, drivers aur four-wheeler fleet ek jagah manage karein.</p></div><button className="mini primary" onClick={onRefresh} disabled={busy}>↻ Refresh</button></div>
