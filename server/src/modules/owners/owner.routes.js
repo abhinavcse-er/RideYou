@@ -5,6 +5,7 @@ import { requireAuth, requireRole } from '../../middleware/auth.js';
 import { supabase } from '../../config/supabase.js';
 
 const router = Router();
+const uuid=z.string().uuid();
 const registrationLimiter=rateLimit({windowMs:60*60*1000,limit:5,standardHeaders:'draft-7',legacyHeaders:false});
 const ownerRegistration=z.object({
   fullName:z.string().trim().min(2).max(100),
@@ -85,10 +86,10 @@ router.post('/vehicles',requireAuth,requireRole('owner'),async(req,res,next)=>{
   if(!owner)return res.status(403).json({error:'Owner profile is not configured.'});
   if(owner.verification_status!=='verified')return res.status(403).json({error:'Vehicle add karne se pehle owner verification complete hona zaroori hai.'});
   const input=parsed.data;
-  if(input.photoPath){
+  for(const photoPath of [input.photoPath,input.photoPath2].filter(Boolean)){
    const prefix=req.user.id+'/';
-   if(!input.photoPath.startsWith(prefix))return res.status(403).json({error:'Photo path aapke owner account se match nahi karta.'});
-   const fileName=input.photoPath.slice(prefix.length);
+   if(!photoPath.startsWith(prefix))return res.status(403).json({error:'Photo path aapke owner account se match nahi karta.'});
+   const fileName=photoPath.slice(prefix.length);
    const {data:files,error:storageError}=await supabase.storage.from('vehicle-photos').list(req.user.id,{limit:100,search:fileName});
    if(storageError)throw storageError;
    if(!(files||[]).some(file=>file.name===fileName))return res.status(400).json({error:'Vehicle photo upload nahi mili. Dobara photo chunein.'});
