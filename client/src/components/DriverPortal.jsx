@@ -105,7 +105,7 @@ export default function DriverPortal() {
 
     {!driver ? <form className="owner-form driver-login-form" onSubmit={login}>
       <label>Mobile number<input value={loginDetails.phone} onChange={e => setLoginDetails(v => ({ ...v, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))} required pattern="[6-9][0-9]{9}" maxLength="10" inputMode="numeric" autoComplete="tel" placeholder="Registered 10-digit mobile"/></label>
-      <label>RideYou Key<input value={loginDetails.key} onChange={e => setLoginDetails(v => ({ ...v, key: e.target.value.toUpperCase() }))} required maxLength="42" autoCapitalize="characters" autoComplete="off" placeholder="RY-XXXX-XXXX-..."/></label>
+      <label>6-digit hexadecimal Key<input value={loginDetails.key} onChange={e => setLoginDetails(v => ({ ...v, key: e.target.value.replace(/[^0-9a-f]/gi, '').toUpperCase().slice(0, 6) }))} required minLength="6" maxLength="6" pattern="[0-9A-Fa-f]{6}" autoCapitalize="characters" autoComplete="off" placeholder="e.g. A3F09C"/></label>
       <button className="submit" type="submit" disabled={busy}>{busy ? 'कृपया रुकें…' : 'Driver Login'} <span>↗</span></button>
       <p className="account-helper">Driver account Admin banata hai. Key bhoolne par Admin/Booking Manager se sampark karein.</p>
     </form> : <div className="driver-dashboard">
