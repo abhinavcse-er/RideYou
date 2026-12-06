@@ -67,7 +67,7 @@ export default function useRideYou(){
   setAdminToken('');setAdminUser(null);setAdminData(null);setAdminError('');setAdminLoginError('');
  }
  async function quoteBooking(id,fare){return adminAction('/api/admin/bookings/'+id+'/quote',{fare});}
- async function assignBooking(id,value){return adminAction('/api/admin/bookings/'+id+'/assign',{vehicleId:value.vehicleId,driverId:value.driverId,rideEndAt:new Date(value.endAt).toISOString()});}
+ async function assignBooking(id,value){return adminAction('/api/admin/bookings/'+id+'/assign',{vehicleId:value.vehicleId,driverId:value.driverId,rideEndAt:value.endAt});}
  async function updateTripStatus(id,status){return adminAction('/api/admin/bookings/'+id+'/status',{status});}
  async function approveVehicle(id,status,vehicleClass){await adminAction('/api/admin/vehicles/'+id+'/approval',{status,vehicleClass});await loadVehicles({refresh:true});}
  async function addDriver(value){setAdminBusy(true);setAdminError('');try{const result=await api('/api/admin/drivers',{method:'POST',body:JSON.stringify(value)},adminToken);await refreshAdmin();return result;}catch(e){setAdminError(e.message);return null;}finally{setAdminBusy(false);}}
