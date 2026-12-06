@@ -529,10 +529,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 .ry-hero-copy>p{max-width:440px;color:#b1c0b4;font-size:15px;line-height:1.8}
 .ry-primary-link{display:inline-flex;align-items:center;gap:25px;margin-top:14px;padding:15px 20px;border:1px solid #f0c575;border-radius:999px;background:var(--amber);color:#17251a;text-decoration:none;font-size:13px;font-weight:900;box-shadow:0 10px 25px #d99b352b}.ry-primary-link span{font-size:19px}
 .ry-hero-copy>small{display:block;margin-top:19px;color:#94a99a;font-size:10px;line-height:1.6}
-.ry-hero-art{position:relative;isolation:isolate;min-width:0;height:370px;overflow:hidden;border:1px solid #66856a55;border-radius:23px;background:#193b29;box-shadow:0 25px 65px #0005}
-.ry-hero-art:after{content:"";position:absolute;inset:35% 0 0;z-index:1;background:linear-gradient(180deg,transparent,#07150edb);pointer-events:none}
-.ry-hero-art .ry-car-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%}
-.ry-art-caption{position:absolute;z-index:2;left:24px;right:24px;bottom:20px;display:grid;gap:6px;color:#fff}.ry-art-caption b{font:800 clamp(17px,2vw,24px) 'Manrope',sans-serif}.ry-art-caption span{color:#d2e0d3;font-size:11px}
+.ry-hero-art{position:relative;isolation:isolate;min-width:0;height:auto;aspect-ratio:3/2;overflow:hidden;border:1px solid #66856a55;border-radius:23px;background:#193b29;box-shadow:0 25px 65px #0005}
+.ry-hero-art:after{display:none}
+.ry-hero-art .ry-car-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#fff}
+.ry-art-caption{display:none;position:absolute;z-index:2;left:24px;right:24px;bottom:20px;gap:6px;color:#fff}.ry-art-caption b{font:800 clamp(17px,2vw,24px) 'Manrope',sans-serif}.ry-art-caption span{color:#d2e0d3;font-size:11px}
 .ry-role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-bottom:20px}
 .ry-role-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:160px;padding:18px;border:1px solid #34513c;border-radius:14px;background:linear-gradient(145deg,#172b1e,#102017);color:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:transform .18s,border-color .18s}
 .ry-role-card:hover{transform:translateY(-3px);border-color:#729578}.ry-role-symbol{display:grid;place-items:center;width:34px;height:34px;margin-bottom:13px;border-radius:10px;background:#284a31;color:var(--amber);font-size:19px}
@@ -541,12 +541,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 .ry-home~.vehicle-market{padding-top:58px}.vehicle-market .section-heading h2,.journey-head h2{color:#f0f4ec}.vehicle-market .section-heading>p,.journey-head>p{color:#a4b3a7}
 .vehicle-market .vehicle-card{background:linear-gradient(155deg,#192c21,#122019);border-color:#294237}.vehicle-market .vehicle-card-body h3{color:#edf3eb}.vehicle-market .vehicle-card-body p,.vehicle-market .vehicle-seats{color:#a4b3a7}.vehicle-market .vehicle-card-body strong{color:var(--amber)}
 .vehicle-market .empty{background:#13231a;border-color:#405b49;color:#a4b3a7}.journey-section{background:#0a130f}.journey-steps article{background:linear-gradient(145deg,#17291f,#111f17);border-color:#2d4537}.journey-steps b{color:#e7efe5}.journey-steps p{color:#a4b3a7}
-@media(max-width:900px){.ry-hero{gap:28px;min-height:460px;padding-top:40px}.ry-hero-art{height:320px}.ry-nav{gap:14px}.ry-top-inner{gap:14px}}
+@media(max-width:900px){.ry-hero{gap:28px;min-height:460px;padding-top:40px}.ry-hero-art{height:auto;aspect-ratio:3/2}.ry-nav{gap:14px}.ry-top-inner{gap:14px}}
 @media(max-width:760px){
  .ry-top-inner{min-height:66px;gap:9px}.ry-nav{display:none}.ry-top-actions{margin-left:auto}.ry-login-link{padding:9px 11px;font-size:10px}
  .ry-hero{grid-template-columns:1fr;gap:22px;min-height:0;padding-top:32px;padding-bottom:28px}.ry-hero-copy h1{font-size:clamp(43px,11vw,57px);letter-spacing:-2.5px;margin:18px 0 12px}.ry-hero-copy>p{font-size:13px;line-height:1.7}
- .ry-hero-art{height:250px;border-radius:17px}.ry-art-caption{left:16px;bottom:15px}
+ .ry-hero-art{height:auto;aspect-ratio:3/2;border-radius:17px}.ry-art-caption{left:16px;bottom:15px}
  .ry-role-grid{grid-template-columns:1fr;gap:8px;padding-bottom:15px}.ry-role-card{min-height:0;display:grid;grid-template-columns:38px 1fr;column-gap:11px;align-items:center;padding:12px 14px}.ry-role-symbol{grid-row:span 3;margin:0;width:35px;height:35px}.ry-role-card>b{font-size:13px}.ry-role-card p{margin:3px 0}.ry-role-action{margin:0}
  .ry-location-strip{align-items:flex-start;flex-direction:column;gap:8px}.ry-location-separator{width:100%;height:1px}.ry-home~.vehicle-market{padding-top:34px}
 }
-@media(max-width:390px){.ry-brand{font-size:18px;gap:8px}.ry-brand-mark{width:38px;height:38px}.ry-login-link{padding:8px 9px;font-size:9px}.ry-hero-art{height:215px}}
+@media(max-width:390px){.ry-brand{font-size:18px;gap:8px}.ry-brand-mark{width:38px;height:38px}.ry-login-link{padding:8px 9px;font-size:9px}.ry-hero-art{height:auto;aspect-ratio:3/2}}
