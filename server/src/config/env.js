@@ -1,6 +1,6 @@
 import 'dotenv/config';
 
-const requiredInProduction = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'];
+const requiredInProduction = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'ADMIN_SESSION_SECRET', 'ADMIN_MD_KAIF_PASSWORD_HASH', 'ADMIN_SUJEET_PASSWORD_HASH'];
 
 export function validateEnvironment() {
   if (process.env.NODE_ENV === 'production') {
