@@ -1,5 +1,7 @@
 -- Password-only Admin identities. No synthetic Supabase Auth users are created.
 alter table public.admins alter column profile_id drop not null;
+alter table public.admins drop constraint if exists mediators_display_name_check;
+alter table public.admins add constraint admins_display_name_check check (display_name in ('MD Kaif', 'Sujeet Kumar'));
 alter table public.admins add column if not exists email text;
 alter table public.admins add column if not exists email_verified_at timestamptz;
 create unique index if not exists admins_email_unique on public.admins (lower(email)) where email is not null;
