@@ -87,3 +87,8 @@ h1,h2,h3,h4,.ry-brand,.ry-hero-copy h1,.admin-head h3{font-family:'Manrope','Not
  .customer-trip-otp>div{align-items:flex-start}
  .customer-trip-otp>strong{padding-top:5px}
 }
+
+.account-role-icon svg,.panel-icon svg{display:block;width:20px;height:20px}
+.account-role-icon{display:grid;place-items:center;flex:none}
+.panel-icon{display:grid;place-items:center;flex:none}
+.panel-icon svg{width:22px;height:22px}
