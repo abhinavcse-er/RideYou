@@ -6,7 +6,7 @@ function displayRideTime(value) {
   return Number.isNaN(date.getTime()) ? 'समय उपलब्ध नहीं' : date.toLocaleString('hi-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' });
 }
 function MapLink({label,place,lat,lon}) {
-  const query = Number.isFinite(Number(lat)) && Number.isFinite(Number(lon)) ? lat + ',' + lon : place;
+  const query = lat != null && lon != null && Number.isFinite(Number(lat)) && Number.isFinite(Number(lon)) ? lat + ',' + lon : place;
   return <a className="driver-map-link" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query||'')} target="_blank" rel="noreferrer"><span aria-hidden="true">⌖</span>{label}</a>;
 }
 function TripIcon({type}) {
