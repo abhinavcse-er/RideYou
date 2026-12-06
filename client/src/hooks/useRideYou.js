@@ -67,7 +67,7 @@ export default function useRideYou(){
  async function updateTripStatus(id,status){return adminAction('/api/admin/bookings/'+id+'/status',{status});}
  async function verifyOwner(id,status){return adminAction('/api/admin/owners/'+id+'/verification',{status});}
  async function approveVehicle(id,status,vehicleClass){return adminAction('/api/admin/vehicles/'+id+'/approval',{status,vehicleClass});}
- async function addDriver(value){setAdminBusy(true);setAdminError('');try{await api('/api/admin/drivers',{method:'POST',body:JSON.stringify(value)},adminToken);await refreshAdmin();}catch(e){setAdminError(e.message);}finally{setAdminBusy(false);}}
+ async function addDriver(value){setAdminBusy(true);setAdminError('');try{const result=await api('/api/admin/drivers',{method:'POST',body:JSON.stringify(value)},adminToken);await refreshAdmin();return result;}catch(e){setAdminError(e.message);return null;}finally{setAdminBusy(false);}}
  async function addAdminVehicle(value){
   setAdminBusy(true);setAdminError('');
   try{
