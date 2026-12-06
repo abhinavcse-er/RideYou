@@ -81,7 +81,6 @@ function MapCanvas({ pickupPoint, dropPoint, routeGeometry, onMapPick = () => {}
 
 export default function BiharRoutePicker({ booking, onChange }) {
   const [activeField, setActiveField] = useState('pickup');
-  const [query, setQuery] = useState({ pickup: '', destination: '' });
   const [results, setResults] = useState({ pickup: [], destination: [] });
   const [searching, setSearching] = useState('');
   const [route, setRoute] = useState(null);
@@ -90,7 +89,7 @@ export default function BiharRoutePicker({ booking, onChange }) {
   const dropPoint = booking.destinationLat != null && booking.destinationLon != null ? { lat: Number(booking.destinationLat), lon: Number(booking.destinationLon) } : null;
 
   async function searchPlace(field) {
-    const value = query[field].trim();
+    const value = String(booking[field] || '').trim();
     if (value.length < 3) { setMessage('कम से कम 3 अक्षर लिखें।'); return; }
     setActiveField(field); setSearching(field); setMessage('जगह खोज रहे हैं…');
     try {
@@ -110,7 +109,6 @@ export default function BiharRoutePicker({ booking, onChange }) {
     onChange(field === 'pickup' ? 'pickupLat' : 'destinationLat', Number(place.lat));
     onChange(field === 'pickup' ? 'pickupLon' : 'destinationLon', Number(place.lon));
     setResults(current => ({ ...current, [field]: [] }));
-    setQuery(current => ({ ...current, [field]: '' }));
     setActiveField(field);
     setMessage('जगह map par set ho gayi.');
   }
@@ -146,11 +144,11 @@ export default function BiharRoutePicker({ booking, onChange }) {
   return <section className="ry-route-picker" aria-label="Pickup aur destination map">
     <div className="ry-route-fields">
       <label><span><i className="ry-route-dot pickup-dot" /> कहाँ से जाना है?</span>
-        <div className="ry-location-search"><input value={booking.pickup} onFocus={() => setActiveField('pickup')} onChange={e => { onChange('pickup', e.target.value); onChange('pickupLat', undefined); onChange('pickupLon', undefined); }} maxLength="180" required placeholder="गाँव, मोहल्ला या पता" /><input className="ry-location-query" value={query.pickup} onChange={e => setQuery(v => ({ ...v, pickup: e.target.value }))} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), searchPlace('pickup'))} placeholder="जगह खोजें…" aria-label="Pickup location search" /><button type="button" onClick={() => searchPlace('pickup')} disabled={searching === 'pickup'}>{searching === 'pickup' ? 'खोज…' : 'खोजें'}</button></div>
+        <div className="ry-location-search"><input value={booking.pickup} onFocus={() => setActiveField('pickup')} onChange={e => { onChange('pickup', e.target.value); onChange('pickupLat', undefined); onChange('pickupLon', undefined); }} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), searchPlace('pickup'))} maxLength="180" required placeholder="गाँव, मोहल्ला या पता" aria-label="Pickup location" /><button type="button" onClick={() => searchPlace('pickup')} disabled={searching === 'pickup'}>{searching === 'pickup' ? 'खोज…' : 'खोजें'}</button></div>
       </label>
       {results.pickup.length > 0 && <div className="ry-place-results">{results.pickup.map(place => <button type="button" key={place.place_id} onClick={() => choosePlace('pickup', place)}>{place.display_name}</button>)}</div>}
       <label><span><i className="ry-route-dot drop-dot" /> कहाँ जाना है?</span>
-        <div className="ry-location-search"><input value={booking.destination} onFocus={() => setActiveField('destination')} onChange={e => { onChange('destination', e.target.value); onChange('destinationLat', undefined); onChange('destinationLon', undefined); }} maxLength="180" required placeholder="शहर या जगह का नाम" /><input className="ry-location-query" value={query.destination} onChange={e => setQuery(v => ({ ...v, destination: e.target.value }))} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), searchPlace('destination'))} placeholder="जगह खोजें…" aria-label="Destination location search" /><button type="button" onClick={() => searchPlace('destination')} disabled={searching === 'destination'}>{searching === 'destination' ? 'खोज…' : 'खोजें'}</button></div>
+        <div className="ry-location-search"><input value={booking.destination} onFocus={() => setActiveField('destination')} onChange={e => { onChange('destination', e.target.value); onChange('destinationLat', undefined); onChange('destinationLon', undefined); }} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), searchPlace('destination'))} maxLength="180" required placeholder="शहर या जगह का नाम" aria-label="Destination location" /><button type="button" onClick={() => searchPlace('destination')} disabled={searching === 'destination'}>{searching === 'destination' ? 'खोज…' : 'खोजें'}</button></div>
       </label>
       {results.destination.length > 0 && <div className="ry-place-results">{results.destination.map(place => <button type="button" key={place.place_id} onClick={() => choosePlace('destination', place)}>{place.display_name}</button>)}</div>}
     </div>
