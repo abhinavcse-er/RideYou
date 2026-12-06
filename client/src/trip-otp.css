@@ -1,0 +1,86 @@
+/* Trip OTP workflow and visual alignment */
+.driver-portal,.customer-portal,.admin-portal,.admin-shell{
+  font-family:'DM Sans','Noto Sans Devanagari',Inter,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.driver-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.driver-panel-mark,.driver-otp-symbol{display:grid;place-items:center;flex:none;width:46px;height:46px;border:1px solid #3d6548;border-radius:14px;background:linear-gradient(145deg,#eaf5ec,#dceee0);color:#17633a}
+.driver-icon{display:block;width:19px;height:19px;flex:none}
+.driver-panel-mark .driver-icon{width:25px;height:25px}
+.driver-account-bar{align-items:center;gap:12px}
+.driver-account-bar>div{min-width:0}
+.driver-account-bar strong{overflow-wrap:anywhere}
+.driver-trip-card{display:grid;gap:16px;padding:18px;border-color:#dbe6dc;border-radius:14px;background:linear-gradient(155deg,#fff,#f9fcf8);box-shadow:0 8px 24px #17351f0a}
+.driver-trip-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.driver-trip-route{display:grid;gap:0;padding:4px 2px}
+.driver-trip-route>div:not(.driver-route-line){display:flex;align-items:flex-start;gap:12px;min-width:0}
+.driver-trip-route>div>div{display:grid;gap:5px;min-width:0}
+.driver-trip-route small,.driver-detail-grid small{color:#748477;font-size:9px;font-weight:800;letter-spacing:1px}
+.driver-trip-route strong{color:#20382a;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.driver-route-dot{width:12px;height:12px;flex:none;margin:2px 0 0;border:3px solid #fff;border-radius:50%;background:#23844b;box-shadow:0 0 0 1px #23844b}
+.driver-route-dot.destination{background:#d99b35;box-shadow:0 0 0 1px #d99b35}
+.driver-route-line{height:20px;margin:0 0 0 7px;border-left:1px dashed #9fb2a2}
+.driver-map-actions{display:flex;flex-wrap:wrap;gap:8px}
+.driver-map-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;padding:8px 12px;border:1px solid #d9e5da;border-radius:8px;background:#f5faf5;color:#235d38;text-decoration:none;font-size:11px;font-weight:800}
+.driver-map-link span{font-size:16px;line-height:1}
+.driver-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.driver-detail-grid>div{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border:1px solid #e2eae2;border-radius:9px;background:#fff}
+.driver-detail-grid .driver-icon{color:#34714a}
+.driver-detail-grid>div>span{display:grid;gap:4px;min-width:0}
+.driver-detail-grid b,.driver-detail-grid a{color:#263d2e;font-size:11px;font-weight:800;overflow-wrap:anywhere;text-decoration:none}
+.driver-detail-grid a{color:#176b3c}
+.driver-otp-panel{display:grid;gap:12px;padding:15px;border:1px solid #d9e7d9;border-radius:12px;background:#f1f8f1}
+.driver-otp-copy{display:flex;align-items:center;gap:11px;min-width:0}
+.driver-otp-copy>div{display:grid;gap:4px;min-width:0}
+.driver-otp-copy b{color:#1d3b28;font-size:13px}
+.driver-otp-copy small{color:#687b6c;font-size:10px;line-height:1.55}
+.driver-otp-symbol{width:38px;height:38px;border-radius:11px;background:#e0f0e2}
+.driver-otp-symbol .driver-icon{width:19px;height:19px}
+.driver-otp-request{min-height:43px;justify-content:center;padding:11px 14px;border-radius:8px;font-size:12px}
+.driver-otp-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.driver-otp-entry input,.admin-otp-verify input{width:100%;min-width:0;min-height:44px;padding:10px 13px;border:1px solid #cadbcd;border-radius:8px;background:#fff;color:#1c3324;font-size:16px;font-weight:800;letter-spacing:4px;text-align:center}
+.driver-otp-entry input:focus,.admin-otp-verify input:focus{outline:2px solid #34814d;outline-offset:2px;border-color:#34814d}
+.driver-otp-entry .mini{min-height:44px;padding-inline:14px;white-space:nowrap}
+.driver-admin-otp{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid #e6ce94;border-radius:10px;background:#fff8e8}
+.driver-admin-otp>div{display:grid;gap:5px;min-width:0}
+.driver-admin-otp b{display:flex;align-items:center;gap:7px;color:#614816;font-size:12px}
+.driver-admin-otp b .driver-icon{width:16px;height:16px}
+.driver-admin-otp small{color:#78643d;font-size:10px;line-height:1.5}
+.driver-admin-otp>strong{flex:none;color:#704d0d;font:800 27px/1 'Manrope',sans-serif;letter-spacing:5px}
+.driver-trip-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px;color:#718174;font-size:10px}
+.customer-trip-otp{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:13px;border:1px solid #b9d9c0;border-radius:10px;background:#edf8ef}
+.customer-trip-otp.completion{border-color:#e5d3a5;background:#fff8e9}
+.customer-trip-otp>div{display:flex;align-items:center;gap:10px;min-width:0}
+.customer-trip-otp>div>div{display:grid;gap:4px;min-width:0}
+.customer-trip-otp b{color:#215b34;font-size:12px}
+.customer-trip-otp small{color:#647767;font-size:10px;line-height:1.5}
+.customer-trip-otp.completion b{color:#72551d}
+.trip-otp-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;background:#d6edda;color:#176638;font-size:15px;font-weight:900}
+.customer-trip-otp.completion .trip-otp-icon{background:#f3e7c8;color:#8a641a}
+.customer-trip-otp>strong{flex:none;color:#175d32;font:800 26px/1 'Manrope',sans-serif;letter-spacing:5px}
+.customer-trip-otp.completion>strong{color:#775619}
+.admin-otp-verify{display:grid;grid-template-columns:minmax(150px,1fr) minmax(120px,170px) auto;align-items:center;gap:10px;padding:13px;border:1px solid #e5d4a9;border-radius:10px;background:#fff9eb}
+.admin-otp-verify>div{display:grid;gap:4px;min-width:0}
+.admin-otp-verify b{color:#634b19;font-size:12px}
+.admin-otp-verify small{color:#806c43;font-size:10px;line-height:1.5}
+.admin-otp-verify .mini{min-height:44px;white-space:nowrap}
+.driver-login-form{max-width:520px}
+.driver-portal .panel-title h3,.customer-portal .panel-title h3,.admin-portal .panel-title h3{letter-spacing:-.35px}
+.driver-portal input,.customer-portal input,.admin-portal input,.admin-portal select{font-family:'DM Sans','Noto Sans Devanagari',Inter,system-ui,sans-serif}
+@media(max-width:560px){
+ .driver-trip-card{padding:14px;gap:13px}
+ .driver-detail-grid{grid-template-columns:1fr}
+ .driver-otp-entry{grid-template-columns:1fr}
+ .driver-otp-entry .mini{width:100%}
+ .driver-admin-otp{align-items:flex-start}
+ .driver-admin-otp>strong,.customer-trip-otp>strong{font-size:23px;letter-spacing:4px}
+ .customer-trip-otp{align-items:flex-start;padding:11px}
+ .admin-otp-verify{grid-template-columns:1fr}
+ .admin-otp-verify input,.admin-otp-verify .mini{width:100%}
+ .driver-map-actions>*{flex:1 1 130px}
+}
+@media(max-width:380px){
+ .driver-trip-top{align-items:flex-start;flex-direction:column}
+ .customer-trip-otp>div{align-items:flex-start}
+ .customer-trip-otp>strong{padding-top:5px}
+}
