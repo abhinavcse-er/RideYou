@@ -18,4 +18,6 @@ export const env = {
     .filter(Boolean),
   supabaseUrl: process.env.SUPABASE_URL,
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  firebaseProjectId: process.env.FIREBASE_PROJECT_ID,
+  firebaseServiceAccountJson: process.env.FIREBASE_SERVICE_ACCOUNT_JSON,
 };
