@@ -43,7 +43,7 @@ export default function AdminDashboard({data,loading,error,onRefresh,onQuote,onA
   {createdDriverCredentials&&<div className="notice success driver-credentials" role="status">
    <b>Driver account बन गया — credentials अभी सुरक्षित note करें</b>
    <p>Mobile: +91{createdDriverCredentials.phone}</p>
-   <label>Temporary password<input readOnly value={createdDriverCredentials.password} onFocus={e=>e.target.select()}/></label>
+   <label>Driver login password (एक बार नोट करें)<input readOnly value={createdDriverCredentials.password} onFocus={e=>e.target.select()}/></label>
    <div className="admin-actions">
     <button type="button" className="mini primary" onClick={()=>navigator.clipboard?.writeText(createdDriverCredentials.password)}>Copy password</button>
     <button type="button" className="mini" onClick={()=>setCreatedDriverCredentials(null)}>Hide credentials</button>
