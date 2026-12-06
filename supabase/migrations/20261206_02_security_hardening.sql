@@ -19,6 +19,26 @@ alter function public.set_updated_at()
 alter function public.guard_four_wheeler_vehicle()
   set search_path = pg_catalog;
 
+-- SECURITY DEFINER RPCs are internal backend operations. PostgreSQL grants
+-- EXECUTE to PUBLIC by default; explicitly limit them to the server service role.
+revoke execute on function public.admin_assign_booking(uuid, uuid, uuid, timestamptz, uuid, uuid)
+  from public, anon, authenticated;
+revoke execute on function public.admin_quote_booking(uuid, numeric, uuid, uuid)
+  from public, anon, authenticated;
+revoke execute on function public.admin_set_trip_status(uuid, text, text, uuid, uuid)
+  from public, anon, authenticated;
+revoke execute on function public.customer_accept_booking_quote(text, text)
+  from public, anon, authenticated;
+
+grant execute on function public.admin_assign_booking(uuid, uuid, uuid, timestamptz, uuid, uuid)
+  to service_role;
+grant execute on function public.admin_quote_booking(uuid, numeric, uuid, uuid)
+  to service_role;
+grant execute on function public.admin_set_trip_status(uuid, text, text, uuid, uuid)
+  to service_role;
+grant execute on function public.customer_accept_booking_quote(text, text)
+  to service_role;
+
 -- Anon/authenticated do not perform direct table access in this architecture.
 -- Remove unnecessary table-level grants (including TRIGGER/TRUNCATE/REFERENCES).
 -- RLS remains enabled; service_role retains the backend's required privileges.
