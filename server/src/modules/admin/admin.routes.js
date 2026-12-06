@@ -4,6 +4,7 @@ import rateLimit from 'express-rate-limit';
 import { adminLoginLimiter, loginAdmin, requireAdminSession } from './admin.auth.js';
 import { supabase } from '../../config/supabase.js';
 import { isFourWheelerClass } from './admin.policy.js';
+import { firebaseAdminAuth } from '../../config/firebase-admin.js';
 
 const router = Router();
 router.post('/login', adminLoginLimiter, loginAdmin);
@@ -136,6 +137,7 @@ router.patch('/vehicles/:id/approval',async(req,res,next)=>{
 
 router.post('/drivers',async(req,res,next)=>{
   try{
+    if(!firebaseAdminAuth)return res.status(503).json({error:'Firebase Google login is not configured on the server yet.'});
     const parsed=z.object({
       fullName:z.string().trim().min(2).max(100),
       phone:z.string().regex(/^[6-9][0-9]{9}$/),
