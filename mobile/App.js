@@ -27,6 +27,14 @@ export default function App(){
    onError={()=>{setLoading(false);setFailed(true);}}
    onHttpError={e=>{if(e.nativeEvent.statusCode>=500){setLoading(false);setFailed(true);}}}
    onNavigationStateChange={s=>setCanGoBack(s.canGoBack)}
+   onMessage={event=>{
+    try{
+     const message=JSON.parse(event.nativeEvent.data||'{}');
+     if(message.type==='RIDEYOU_OPEN_DRIVER_LOGIN_IN_BROWSER'){
+      Linking.openURL(SITE+'?workspace=driver').catch(()=>setFailed(true));
+     }
+    }catch{}
+   }}
    javaScriptEnabled
    domStorageEnabled
    sharedCookiesEnabled
