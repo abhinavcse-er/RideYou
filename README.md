@@ -11,10 +11,12 @@ The frontend is API-driven. Booking requests and vehicle listings are fetched fr
 ## Architecture
 
 - **Frontend:** React 18 + Vite, responsive mobile-first UI, deployed as a static GitHub Pages website.
-- **API:** Node.js 20+ + Express, modular routes and services.
-- **Database and authentication:** Supabase PostgreSQL and Supabase Auth.
+- **API:** Node.js 22+ + Express, modular routes and services.
+- **Database:** Supabase PostgreSQL; the service-role key stays on the server.
+- **Driver authentication:** Firebase Authentication with Google Sign-In. An Admin must register the Driver's exact Gmail before the account can access Driver APIs; the backend verifies Firebase ID tokens with the Firebase Admin SDK and links the Firebase UID to the Driver row.
+- **Other identity flows:** The existing Admin password session is unchanged. Existing customer/legacy owner auth flows remain on their current implementation.
 - **Roles:** customer, vehicle owner, driver and admin. The legacy mediator role is migrated to admin; there is no separate mediator workspace.
-- **Admin security:** Admin endpoints require a valid Supabase session, profiles.role = admin, and an active row in public.admins. The service-role key remains server-only.
+- **Admin security:** Admin operations require the existing signed Admin session and an active row in public.admins. Driver Google tokens cannot access Admin endpoints.
 - **Booking controls:** server-side fare quotes, customer fare acceptance, vehicle/driver assignment, trip state transitions and booking audit events.
 - **Fleet rule:** public inventory contains only active vehicles explicitly classified as four-wheelers. Vehicle class is verified by Admin before activation.
 
@@ -28,22 +30,25 @@ The frontend is API-driven. Booking requests and vehicle listings are fetched fr
 
 ## Admin workspace
 
-Admin signs in using a provisioned Supabase OTP account. The dashboard provides booking queue, fare quoting, assignment, trip status, owner verification, four-wheeler approval/classification and driver registration.
+Admin signs in using the existing server-verified Admin password session. The dashboard provides booking queue, fare quoting, assignment, trip status, four-wheeler management and Driver registration. Admin registers a Driver with name, mobile number and exact Google/Gmail email; only that email can enter the Driver portal.
 
 Only two existing Booking Team identities should be migrated/provisioned as Admin initially. Do not grant admin role from a public signup flow.
 
 ## Environment
 
-Frontend (client/.env or GitHub Actions variables):
+Frontend (client/.env or GitHub Actions repository variables):
 - VITE_API_URL: deployed API origin, for example your Render service URL.
 - VITE_SUPABASE_URL: Supabase project URL.
 - VITE_SUPABASE_ANON_KEY: Supabase publishable/anon key only.
+- VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_APP_ID: Firebase Web app config values (public client config, used by the Google sign-in UI).
 
 Backend (server/.env or Render environment):
 - PORT
 - CLIENT_ORIGIN (comma-separated allowed frontend origins)
 - SUPABASE_URL
 - SUPABASE_SERVICE_ROLE_KEY (server only; never expose in frontend or commit)
+- FIREBASE_PROJECT_ID
+- FIREBASE_SERVICE_ACCOUNT_JSON (full Firebase Admin service-account JSON; server-side only, never commit or add to Vite/GitHub Pages variables)
 
 ## Database migration
 
@@ -63,9 +68,20 @@ The first migration renames the legacy mediator enum value to admin, renames med
 
 Before enabling Admin access, confirm the two intended profiles have the admin role and active rows in public.admins. The two initial Admin display names are MD Kaif and Sujjet Kumar. Their Supabase Auth email accounts must already exist and their profiles/admin rows must be provisioned by management; do not create Admin accounts through public signup.
 
+## Firebase Driver sign-in setup
+
+1. Create a Firebase project on the no-cost Spark plan and add a Web app.
+2. In Firebase Console, open Authentication → Sign-in method and enable Google.
+3. In Authentication → Settings → Authorized domains, add `abhinavcse-er.github.io` and `localhost` for local development.
+4. Add the four `VITE_FIREBASE_*` values above as GitHub Actions repository variables so the static Pages build can initialise Firebase.
+5. In Firebase Project Settings → Service Accounts, generate a private key. Store the full JSON as the Render environment variable `FIREBASE_SERVICE_ACCOUNT_JSON` and set `FIREBASE_PROJECT_ID` to the same project ID. Never place the service-account JSON in GitHub or frontend variables.
+6. After the site and API are configured, Admin adds each Driver's exact Google email in the Admin → Drivers form. The Driver signs in with that same Google account. The backend checks the email allowlist, active/verified status, and links the first Firebase UID; a different Google identity cannot take over an already linked Driver account.
+
+The current Android APK is a WebView wrapper. Because Google blocks OAuth inside embedded WebViews, its Driver login button hands off to the system browser, where the same website Google sign-in works. A fully native in-app Google button using Android Credential Manager is a separate native integration and requires Android OAuth app setup/signing fingerprints.\n\nGoogle Sign-In does not require SMS OTP. Firebase user authentication with Google is available on the Spark plan within Firebase's no-cost usage terms; avoid enabling paid Identity Platform features for this basic flow.
+
 ## Local development and checks
 
-Requires Node.js 20+.
+Requires Node.js 22+.
 
 - Install: npm install
 - Run locally: npm run dev
@@ -78,8 +94,8 @@ GitHub Actions runs the server policy tests and frontend production build on pus
 
 - Apply and verify database migrations in Supabase.
 - Confirm the two Admin profiles and active admin records.
-- Configure Render environment variables and allowed GitHub Pages origin.
-- Configure Supabase email OTP delivery and verify the email template/code settings.
+- Configure Render environment variables (including Firebase service-account JSON) and GitHub Actions repository variables for the Firebase web config.
+- Verify Firebase Google provider and Authorized domains; keep the Firebase Admin service-account private key server-side.
 - Run end-to-end tests with real customer, owner, driver and Admin test accounts.
 - Verify vehicle/driver conflict rejection and audit events under concurrent requests.
 - Verify Storage uploads and privacy policies before enabling photo uploads.

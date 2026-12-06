@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import rateLimit from 'express-rate-limit';
 import { adminLoginLimiter, loginAdmin, requireAdminSession } from './admin.auth.js';
 import { supabase } from '../../config/supabase.js';
 import { isFourWheelerClass } from './admin.policy.js';
+import { firebaseAdminAuth } from '../../config/firebase-admin.js';
 
 const router = Router();
 router.post('/login', adminLoginLimiter, loginAdmin);
@@ -23,7 +23,7 @@ router.get('/dashboard',async(req,res,next)=>{
     const [bookings,owners,drivers,vehicles]=await Promise.all([
       supabase.from('bookings').select('id,reference,customer_name,customer_phone,pickup,destination,pickup_lat,pickup_lon,destination_lat,destination_lon,ride_at,ride_end_at,passengers,trip_type,status,quoted_fare,vehicle_id,driver_id,created_at').order('created_at',{ascending:false}).limit(100),
       supabase.from('owners').select('id,business_name,verification_status,profile_id,created_at,profiles(full_name,phone)').order('created_at',{ascending:false}).limit(100),
-      supabase.from('drivers').select('id,profile_id,full_name,phone,verification_status,active,owner_id,admin_id,assigned_admin:admins(display_name)').order('created_at',{ascending:false}).limit(100),
+      supabase.from('drivers').select('id,profile_id,email,firebase_uid,full_name,phone,verification_status,active,owner_id,admin_id,assigned_admin:admins(display_name)').order('created_at',{ascending:false}).limit(100),
       supabase.from('vehicles').select('id,vehicle_name,registration_number,seats,vehicle_class,status,base_fare,owner_id,admin_id,driver_id').order('created_at',{ascending:false}).limit(100),
     ]);
     for(const result of [bookings,owners,drivers,vehicles])if(result.error)throw result.error;
@@ -137,67 +137,40 @@ router.patch('/vehicles/:id/approval',async(req,res,next)=>{
 
 router.post('/drivers',async(req,res,next)=>{
   try{
+    if(!firebaseAdminAuth)return res.status(503).json({error:'Firebase Google login is not configured on the server yet.'});
     const parsed=z.object({
       fullName:z.string().trim().min(2).max(100),
       phone:z.string().regex(/^[6-9][0-9]{9}$/),
+      email:z.string().trim().email().max(254).transform(value=>value.toLowerCase()),
     }).safeParse(req.body);
-    if(!parsed.success)return res.status(400).json({error:'Driver name aur valid 10-digit mobile number required hai.'});
+    if(!parsed.success)return res.status(400).json({error:'Driver name, valid 10-digit mobile number aur Google/Gmail email required hai.'});
 
     const input=parsed.data;
-    const {data:existingDriver,error:lookupError}=await supabase.from('drivers')
-      .select('id').eq('phone',input.phone).maybeSingle();
-    if(lookupError)throw lookupError;
-    if(existingDriver)return res.status(409).json({error:'Is mobile number ka Driver record pehle se hai.'});
+    const [phoneLookup,emailLookup]=await Promise.all([
+      supabase.from('drivers').select('id').eq('phone',input.phone).maybeSingle(),
+      supabase.from('drivers').select('id').eq('email',input.email).maybeSingle(),
+    ]);
+    if(phoneLookup.error)throw phoneLookup.error;
+    if(emailLookup.error)throw emailLookup.error;
+    if(phoneLookup.data)return res.status(409).json({error:'Is mobile number ka Driver record pehle se hai.'});
+    if(emailLookup.data)return res.status(409).json({error:'Ye Gmail pehle se kisi Driver account se linked hai.'});
 
-    const authPhone='+91'+input.phone;
-    const temporaryPassword=randomBytes(24).toString('base64url');
-    const {data:authResult,error:authError}=await supabase.auth.admin.createUser({
-      phone:authPhone,
-      password:temporaryPassword,
-      phone_confirm:true,
-      user_metadata:{full_name:input.fullName,phone:input.phone},
-    });
-    if(authError){
-      if(/already|registered|exists/i.test(authError.message||'')){
-        return res.status(409).json({error:'Ye mobile number pehle se kisi Supabase Auth account se linked hai.'});
-      }
-      throw authError;
-    }
-    const authUser=authResult?.user;
-    if(!authUser?.id)throw new Error('Supabase Auth ne Driver account ID return nahi ki.');
+    const {data:driver,error}=await supabase.from('drivers').insert({
+      profile_id:null,
+      email:input.email,
+      firebase_uid:null,
+      owner_id:null,
+      admin_id:req.admin.id,
+      full_name:input.fullName,
+      phone:input.phone,
+      verification_status:'verified',
+      active:true,
+    }).select('id,profile_id,email,owner_id,admin_id,full_name,phone,verification_status,active').single();
 
-    try{
-      const {error:profileError}=await supabase.from('profiles').insert({
-        id:authUser.id,
-        full_name:input.fullName,
-        phone:input.phone,
-        role:'driver',
-      });
-      if(profileError)throw profileError;
+    if(error?.code==='23505')return res.status(409).json({error:'Ye mobile number ya Gmail pehle se registered hai.'});
+    if(error)throw error;
 
-      const {data:driver,error:driverError}=await supabase.from('drivers').insert({
-        profile_id:authUser.id,
-        email:null,
-        owner_id:null,
-        admin_id:req.admin.id,
-        full_name:input.fullName,
-        phone:input.phone,
-        verification_status:'verified',
-        active:true,
-      }).select('id,profile_id,owner_id,admin_id,full_name,phone,verification_status,active').single();
-      if(driverError)throw driverError;
-
-      return res.status(201).json({
-        ok:true,
-        driver,
-        login:{phone:input.phone,password:temporaryPassword},
-      });
-    }catch(error){
-      const {error:cleanupError}=await supabase.auth.admin.deleteUser(authUser.id);
-      if(cleanupError)error.cleanupError=cleanupError.message;
-      if(error.code==='23505')return res.status(409).json({error:'Is mobile number ka Driver/Auth profile pehle se linked hai.'});
-      throw error;
-    }
+    return res.status(201).json({ok:true,driver,login:{email:input.email}});
   }catch(error){return next(error);}
 });
 
@@ -275,6 +248,7 @@ router.patch('/drivers/:id',async(req,res,next)=>{
    ownerId:uuid.nullable().optional(),
    fullName:z.string().trim().min(2).max(100),
    phone:z.string().regex(/^[6-9][0-9]{9}$/),
+   email:z.string().trim().email().max(254).transform(value=>value.toLowerCase()).optional(),
    active:z.boolean(),
   }).safeParse(req.body);
   if(!parsed.success)return res.status(400).json({error:'Driver details are invalid.'});
@@ -283,15 +257,19 @@ router.patch('/drivers/:id',async(req,res,next)=>{
    if(ownerError)throw ownerError;
    if(!owner||owner.verification_status!=='verified')return res.status(400).json({error:'Linked owner must be verified.'});
   }
-  const {data:existing,error:existingError}=await supabase.from('drivers').select('id,profile_id').eq('id',req.params.id).maybeSingle();
+  const {data:existing,error:existingError}=await supabase.from('drivers').select('id,profile_id,email,firebase_uid').eq('id',req.params.id).maybeSingle();
   if(existingError)throw existingError;
   if(!existing)return res.status(404).json({error:'Driver not found.'});
+  if(parsed.data.email!==undefined && parsed.data.email!==existing.email && existing.firebase_uid){
+   return res.status(409).json({error:'This Driver Google account is already linked. Unlink/relink must be handled separately before changing Gmail.'});
+  }
   if(existing.profile_id){
    const {error:profileError}=await supabase.from('profiles').update({full_name:parsed.data.fullName,phone:parsed.data.phone}).eq('id',existing.profile_id);
    if(profileError)throw profileError;
   }
   const patch={full_name:parsed.data.fullName,phone:parsed.data.phone,active:parsed.data.active,admin_id:req.admin.id};
   if(parsed.data.ownerId!==undefined)patch.owner_id=parsed.data.ownerId;
+  if(parsed.data.email!==undefined)patch.email=parsed.data.email;
   const {data,error}=await supabase.from('drivers').update(patch).eq('id',req.params.id).select('id,profile_id,email,owner_id,admin_id,full_name,phone,verification_status,active').maybeSingle();
   if(error?.code==='23505')return res.status(409).json({error:'Driver already exists.'});
   if(error)throw error;if(!data)return res.status(404).json({error:'Driver not found.'});
