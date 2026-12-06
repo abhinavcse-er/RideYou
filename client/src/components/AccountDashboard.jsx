@@ -9,11 +9,10 @@ const roles=[
 ];
 
 export default function AccountDashboard(props){
-  const {workspace,setWorkspace,setAuthStep,setError,setNotice}=props;
+  const {workspace,setWorkspace,setError,setNotice}=props;
   const active=roles.find(role=>role.id===workspace)||roles[0];
   const changeRole=(role)=>{
     setWorkspace(role);
-    setAuthStep('email');
     setError('');
     setNotice('');
   };
