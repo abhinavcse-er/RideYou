@@ -77,7 +77,7 @@ Before enabling Admin access, confirm the two intended profiles have the admin r
 5. In Firebase Project Settings → Service Accounts, generate a private key. Store the full JSON as the Render environment variable `FIREBASE_SERVICE_ACCOUNT_JSON` and set `FIREBASE_PROJECT_ID` to the same project ID. Never place the service-account JSON in GitHub or frontend variables.
 6. After the site and API are configured, Admin adds each Driver's exact Google email in the Admin → Drivers form. The Driver signs in with that same Google account. The backend checks the email allowlist, active/verified status, and links the first Firebase UID; a different Google identity cannot take over an already linked Driver account.
 
-Google Sign-In does not require SMS OTP. Firebase user authentication with Google is available on the Spark plan within Firebase's no-cost usage terms; avoid enabling paid Identity Platform features for this basic flow.
+The current Android APK is a WebView wrapper. Because Google blocks OAuth inside embedded WebViews, its Driver login button hands off to the system browser, where the same website Google sign-in works. A fully native in-app Google button using Android Credential Manager is a separate native integration and requires Android OAuth app setup/signing fingerprints.\n\nGoogle Sign-In does not require SMS OTP. Firebase user authentication with Google is available on the Spark plan within Firebase's no-cost usage terms; avoid enabling paid Identity Platform features for this basic flow.
 
 ## Local development and checks
 
