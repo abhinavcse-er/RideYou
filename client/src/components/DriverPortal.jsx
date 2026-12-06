@@ -5,7 +5,7 @@ function displayRideTime(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? 'समय उपलब्ध नहीं'
-    : date.toLocaleString('hi-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    : date.toLocaleString('hi-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' });
 }
 
 export default function DriverPortal() {
