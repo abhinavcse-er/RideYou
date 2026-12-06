@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import rateLimit from 'express-rate-limit';
 import { adminLoginLimiter, loginAdmin, requireAdminSession } from './admin.auth.js';
@@ -22,7 +23,7 @@ router.get('/dashboard',async(req,res,next)=>{
     const [bookings,owners,drivers,vehicles]=await Promise.all([
       supabase.from('bookings').select('id,reference,customer_name,customer_phone,pickup,destination,pickup_lat,pickup_lon,destination_lat,destination_lon,ride_at,ride_end_at,passengers,trip_type,status,quoted_fare,vehicle_id,driver_id,created_at').order('created_at',{ascending:false}).limit(100),
       supabase.from('owners').select('id,business_name,verification_status,profile_id,created_at,profiles(full_name,phone)').order('created_at',{ascending:false}).limit(100),
-      supabase.from('drivers').select('id,profile_id,email,full_name,phone,verification_status,active,owner_id,admin_id,assigned_admin:admins(display_name)').order('created_at',{ascending:false}).limit(100),
+      supabase.from('drivers').select('id,profile_id,full_name,phone,verification_status,active,owner_id,admin_id,assigned_admin:admins(display_name)').order('created_at',{ascending:false}).limit(100),
       supabase.from('vehicles').select('id,vehicle_name,registration_number,seats,vehicle_class,status,base_fare,owner_id,admin_id,driver_id').order('created_at',{ascending:false}).limit(100),
     ]);
     for(const result of [bookings,owners,drivers,vehicles])if(result.error)throw result.error;
@@ -137,36 +138,28 @@ router.patch('/vehicles/:id/approval',async(req,res,next)=>{
 router.post('/drivers',async(req,res,next)=>{
   try{
     const parsed=z.object({
-      ownerId:uuid.nullable().optional(),
       fullName:z.string().trim().min(2).max(100),
       phone:z.string().regex(/^[6-9][0-9]{9}$/),
-      email:z.string().trim().email().max(254),
     }).safeParse(req.body);
-    if(!parsed.success)return res.status(400).json({error:'Driver name, valid mobile number aur login email required hai.'});
+    if(!parsed.success)return res.status(400).json({error:'Driver name aur valid 10-digit mobile number required hai.'});
 
-    const input={...parsed.data,email:parsed.data.email.toLowerCase(),ownerId:parsed.data.ownerId??null};
-    if(input.ownerId){
-      const {data:owner,error:ownerError}=await supabase.from('owners')
-        .select('id,verification_status').eq('id',input.ownerId).maybeSingle();
-      if(ownerError)throw ownerError;
-      if(!owner||owner.verification_status!=='verified')return res.status(400).json({error:'Linked owner verified hona chahiye.'});
-    }
-
+    const input=parsed.data;
     const {data:existingDriver,error:lookupError}=await supabase.from('drivers')
       .select('id').eq('phone',input.phone).maybeSingle();
     if(lookupError)throw lookupError;
     if(existingDriver)return res.status(409).json({error:'Is mobile number ka Driver record pehle se hai.'});
 
-    // Admin-created Auth accounts are confirmed without an invite email.
-    // Driver sign-in uses the app's existing email OTP flow.
+    const authPhone='+91'+input.phone;
+    const temporaryPassword=randomBytes(24).toString('base64url');
     const {data:authResult,error:authError}=await supabase.auth.admin.createUser({
-      email:input.email,
-      email_confirm:true,
+      phone:authPhone,
+      password:temporaryPassword,
+      phone_confirm:true,
       user_metadata:{full_name:input.fullName,phone:input.phone},
     });
     if(authError){
       if(/already|registered|exists/i.test(authError.message||'')){
-        return res.status(409).json({error:'Ye email pehle se kisi Supabase account mein hai. Driver ke liye unique email use karein.'});
+        return res.status(409).json({error:'Ye mobile number pehle se kisi Supabase Auth account se linked hai.'});
       }
       throw authError;
     }
@@ -184,21 +177,25 @@ router.post('/drivers',async(req,res,next)=>{
 
       const {data:driver,error:driverError}=await supabase.from('drivers').insert({
         profile_id:authUser.id,
-        email:input.email,
-        owner_id:input.ownerId,
+        email:null,
+        owner_id:null,
         admin_id:req.admin.id,
         full_name:input.fullName,
         phone:input.phone,
         verification_status:'verified',
         active:true,
-      }).select('id,profile_id,email,owner_id,admin_id,full_name,phone,verification_status,active').single();
+      }).select('id,profile_id,owner_id,admin_id,full_name,phone,verification_status,active').single();
       if(driverError)throw driverError;
 
-      return res.status(201).json({ok:true,driver,login:{email:input.email,method:'supabase_email_otp'}});
+      return res.status(201).json({
+        ok:true,
+        driver,
+        login:{phone:input.phone,password:temporaryPassword},
+      });
     }catch(error){
       const {error:cleanupError}=await supabase.auth.admin.deleteUser(authUser.id);
       if(cleanupError)error.cleanupError=cleanupError.message;
-      if(error.code==='23505')return res.status(409).json({error:'Is email ya mobile number se linked Driver account pehle se hai.'});
+      if(error.code==='23505')return res.status(409).json({error:'Is mobile number ka Driver/Auth profile pehle se linked hai.'});
       throw error;
     }
   }catch(error){return next(error);}
