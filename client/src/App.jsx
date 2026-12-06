@@ -12,16 +12,24 @@ import useRideYou from './hooks/useRideYou.js';
 
 export default function App(){
  const ride=useRideYou();
+ const openWorkspace=(role)=>{
+  ride.setWorkspace(role);
+  ride.setAuthStep('email');
+  ride.setOtp('');
+  ride.setError('');
+  ride.setNotice('');
+  document.getElementById('workspace')?.scrollIntoView({behavior:'smooth'});
+ };
  return <main className="app-shell">
   <WelcomeBanner/>
-  <SiteHeader health={ride.health}/>
-  <HeroSection onChooseRole={role=>{ride.setWorkspace(role);ride.setAuthStep('email');ride.setOtp('');ride.setError('');ride.setNotice('');document.getElementById('workspace')?.scrollIntoView({behavior:'smooth'});}}/>
+  <SiteHeader health={ride.health} onChooseRole={openWorkspace}/>
+  <HeroSection onChooseRole={openWorkspace}/>
   <VehicleSection vehicles={ride.vehicles} loading={ride.loading} error={ride.error} selected={ride.selected} onSelect={id=>ride.setSelected(id)}/>
   <BookingSection booking={ride.booking} setBooking={ride.setBooking} chosen={ride.chosen} submitBooking={ride.submitBooking} error={ride.error} notice={ride.notice} reference={ride.reference} selected={ride.selected} submitting={ride.submitting} customerToken={ride.customerToken} customerUser={ride.customerUser}/>
   <HowItWorks/>
   <AccountSection {...ride}/>
   <HelpSection submitSupportRequest={ride.submitSupportRequest}/>
   <SiteFooter/>
-  <MobileNav/>
+  <MobileNav onChooseRole={openWorkspace}/>
  </main>;
 }
