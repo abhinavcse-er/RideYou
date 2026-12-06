@@ -399,3 +399,6 @@ body{background:#fbf9f1;color:var(--ink)}
 @media(max-width:700px){
  .ry-top-actions .ry-driver-direct{padding:10px 12px;font-size:10px}
 }
+
+/* One-time RideYou credential display */
+.access-key-value{display:block;margin:9px 0;padding:12px;border:1px dashed currentColor;border-radius:8px;font:800 15px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:1px;overflow-wrap:anywhere;user-select:all}
