@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { money, formatDate } from '../utils/format.js';
+import { AdminBookingRouteMap } from './BiharRoutePicker.jsx';
 
 const tabs=[['bookings','Bookings'],['owners','Owners'],['vehicles','Vehicles'],['drivers','Drivers']];
 export default function AdminDashboard({data,loading,error,onRefresh,onQuote,onAssign,onStatus,onOwner,onVehicle,onDriver,onClaimDriver,busy}){
- const [tab,setTab]=useState('bookings'),[fares,setFares]=useState({}),[assignments,setAssignments]=useState({}),[driver,setDriver]=useState({ownerId:'',fullName:'',phone:''});
+ const [tab,setTab]=useState('bookings'),[fares,setFares]=useState({}),[assignments,setAssignments]=useState({}),[driver,setDriver]=useState({ownerId:'',fullName:'',phone:''}),[routeOpen,setRouteOpen]=useState({});
  const filtered=useMemo(()=>data?.bookings||[],[data]);
  if(loading&&!data)return <div className="admin-empty">Admin dashboard load ho raha hai…</div>;
  if(error&&!data)return <div className="notice error">{error}<button className="mini" onClick={onRefresh}>Retry</button></div>;
@@ -14,7 +15,7 @@ export default function AdminDashboard({data,loading,error,onRefresh,onQuote,onA
   <div className="admin-tabs">{tabs.map(([id,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}>{label}</button>)}</div>
   {tab==='bookings'&&<div className="admin-list">{filtered.map(b=><article className="admin-card" key={b.id}>
    <div className="admin-card-top"><div><small>{b.reference}</small><h4>{b.customer_name}</h4></div><span className={'status-pill '+b.status}>{b.status}</span></div>
-   <p className="admin-route">{b.pickup} <b>→</b> {b.destination}</p><div className="admin-meta"><span>{formatDate(b.ride_at)}</span><span>{b.passengers} passengers</span><span>{b.trip_type}</span><span>{b.customer_phone}</span></div>
+   <p className="admin-route">{b.pickup} <b>→</b> {b.destination}</p><button type="button" className="mini admin-route-toggle" onClick={()=>setRouteOpen(v=>({...v,[b.id]:!v[b.id]}))}>{routeOpen[b.id]?'Map band karein':'Map / route dekhein'}</button>{routeOpen[b.id]&&<AdminBookingRouteMap booking={b}/>}<div className="admin-meta"><span>{formatDate(b.ride_at)}</span><span>{b.passengers} passengers</span><span>{b.trip_type}</span><span>{b.customer_phone}</span></div>
    {b.quoted_fare!=null&&<p className="admin-fare">Quoted: <strong>{money(b.quoted_fare)}</strong></p>}
    {b.status==='requested'&&<div className="admin-actions"><input aria-label="Fare in rupees" type="number" min="0" placeholder="Fare ₹" value={fares[b.id]||''} onChange={e=>setFares(v=>({...v,[b.id]:e.target.value}))}/><button className="mini primary" disabled={busy||!fares[b.id]} onClick={()=>onQuote(b.id,fares[b.id])}>Send fare quote</button></div>}
    {b.status==='accepted'&&<div className="admin-actions admin-assign"><select value={assignments[b.id]?.vehicleId||''} onChange={e=>setAssignments(v=>({...v,[b.id]:{...v[b.id],vehicleId:e.target.value}}))}><option value="">Select four-wheeler</option>{(data.vehicles||[]).filter(v=>v.status==='active'&&v.vehicle_class).map(v=><option key={v.id} value={v.id}>{v.vehicle_name} · {v.registration_number}</option>)}</select><select value={assignments[b.id]?.driverId||''} onChange={e=>setAssignments(v=>({...v,[b.id]:{...v[b.id],driverId:e.target.value}}))}><option value="">Select driver</option>{(data.drivers||[]).filter(d=>d.active&&d.verification_status==='verified'&&d.admin_id===data.admin?.id).map(d=><option key={d.id} value={d.id}>{d.full_name}</option>)}</select><input aria-label="Expected trip end" type="datetime-local" value={assignments[b.id]?.endAt||''} onChange={e=>setAssignments(v=>({...v[b.id],endAt:e.target.value}))}/><button className="mini primary" disabled={busy||!assignments[b.id]?.vehicleId||!assignments[b.id]?.driverId||!assignments[b.id]?.endAt} onClick={()=>onAssign(b.id,assignments[b.id])}>Assign trip</button></div>}

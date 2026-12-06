@@ -29,7 +29,7 @@ function loadLeaflet() {
   return leafletPromise;
 }
 
-function MapCanvas({ pickupPoint, dropPoint, routeGeometry, onMapPick, activeField }) {
+function MapCanvas({ pickupPoint, dropPoint, routeGeometry, onMapPick = () => {}, activeField = 'pickup' }) {
   const [ready, setReady] = useState(false);
   const elementRef = useRef(null);
   const mapRef = useRef(null);
@@ -146,11 +146,11 @@ export default function BiharRoutePicker({ booking, onChange }) {
   return <section className="ry-route-picker" aria-label="Pickup aur destination map">
     <div className="ry-route-fields">
       <label><span><i className="ry-route-dot pickup-dot" /> कहाँ से जाना है?</span>
-        <div className="ry-location-search"><input value={booking.pickup} onFocus={() => setActiveField('pickup')} onChange={e => onChange('pickup', e.target.value)} maxLength="180" required placeholder="गाँव, मोहल्ला या पता" /><input className="ry-location-query" value={query.pickup} onChange={e => setQuery(v => ({ ...v, pickup: e.target.value }))} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), searchPlace('pickup'))} placeholder="जगह खोजें…" aria-label="Pickup location search" /><button type="button" onClick={() => searchPlace('pickup')} disabled={searching === 'pickup'}>{searching === 'pickup' ? 'खोज…' : 'खोजें'}</button></div>
+        <div className="ry-location-search"><input value={booking.pickup} onFocus={() => setActiveField('pickup')} onChange={e => { onChange('pickup', e.target.value); onChange('pickupLat', undefined); onChange('pickupLon', undefined); }} maxLength="180" required placeholder="गाँव, मोहल्ला या पता" /><input className="ry-location-query" value={query.pickup} onChange={e => setQuery(v => ({ ...v, pickup: e.target.value }))} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), searchPlace('pickup'))} placeholder="जगह खोजें…" aria-label="Pickup location search" /><button type="button" onClick={() => searchPlace('pickup')} disabled={searching === 'pickup'}>{searching === 'pickup' ? 'खोज…' : 'खोजें'}</button></div>
       </label>
       {results.pickup.length > 0 && <div className="ry-place-results">{results.pickup.map(place => <button type="button" key={place.place_id} onClick={() => choosePlace('pickup', place)}>{place.display_name}</button>)}</div>}
       <label><span><i className="ry-route-dot drop-dot" /> कहाँ जाना है?</span>
-        <div className="ry-location-search"><input value={booking.destination} onFocus={() => setActiveField('destination')} onChange={e => onChange('destination', e.target.value)} maxLength="180" required placeholder="शहर या जगह का नाम" /><input className="ry-location-query" value={query.destination} onChange={e => setQuery(v => ({ ...v, destination: e.target.value }))} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), searchPlace('destination'))} placeholder="जगह खोजें…" aria-label="Destination location search" /><button type="button" onClick={() => searchPlace('destination')} disabled={searching === 'destination'}>{searching === 'destination' ? 'खोज…' : 'खोजें'}</button></div>
+        <div className="ry-location-search"><input value={booking.destination} onFocus={() => setActiveField('destination')} onChange={e => { onChange('destination', e.target.value); onChange('destinationLat', undefined); onChange('destinationLon', undefined); }} maxLength="180" required placeholder="शहर या जगह का नाम" /><input className="ry-location-query" value={query.destination} onChange={e => setQuery(v => ({ ...v, destination: e.target.value }))} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), searchPlace('destination'))} placeholder="जगह खोजें…" aria-label="Destination location search" /><button type="button" onClick={() => searchPlace('destination')} disabled={searching === 'destination'}>{searching === 'destination' ? 'खोज…' : 'खोजें'}</button></div>
       </label>
       {results.destination.length > 0 && <div className="ry-place-results">{results.destination.map(place => <button type="button" key={place.place_id} onClick={() => choosePlace('destination', place)}>{place.display_name}</button>)}</div>}
     </div>
@@ -161,4 +161,56 @@ export default function BiharRoutePicker({ booking, onChange }) {
     {route && <div className="ry-route-summary">{route.error ? <span>{route.error}</span> : <><b>{route.distance.toFixed(1)} km</b><span>लगभग {Math.round(route.duration)} मिनट</span><small>OSRM सड़क route का अनुमान; वास्तविक समय अलग हो सकता है।</small></>}</div>}
     <small className="ry-map-attribution">Map data © OpenStreetMap contributors · Search by Nominatim · Route by OSRM</small>
   </section>;
+}
+
+
+export function AdminBookingRouteMap({ booking }) {
+  const pickupPoint = booking.pickup_lat != null && booking.pickup_lon != null
+    ? { lat: Number(booking.pickup_lat), lon: Number(booking.pickup_lon) } : null;
+  const dropPoint = booking.destination_lat != null && booking.destination_lon != null
+    ? { lat: Number(booking.destination_lat), lon: Number(booking.destination_lon) } : null;
+  const [route, setRoute] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadRoute() {
+      setRoute(null);
+      if (!pickupPoint || !dropPoint) return;
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${pickupPoint.lon},${pickupPoint.lat};${dropPoint.lon},${dropPoint.lat}?overview=full&geometries=geojson&steps=false`;
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Route service unavailable');
+        const data = await response.json();
+        if (cancelled) return;
+        if (data.code !== 'Ok' || !data.routes?.length) {
+          setRoute({ error: 'इस booking के लिए सड़क का route नहीं मिला।' });
+          return;
+        }
+        const first = data.routes[0];
+        setRoute({
+          distance: first.distance / 1000,
+          duration: first.duration / 60,
+          geometry: first.geometry.coordinates.map(([lon, lat]) => [lat, lon]),
+        });
+      } catch {
+        if (!cancelled) setRoute({ error: 'Route service अभी उपलब्ध नहीं है; map पर saved points दिख रहे हैं।' });
+      }
+    }
+    loadRoute();
+    return () => { cancelled = true; };
+  }, [booking.pickup_lat, booking.pickup_lon, booking.destination_lat, booking.destination_lon]);
+
+  if (!pickupPoint || !dropPoint) return <p className="ry-map-message">इस पुरानी booking में map coordinates save नहीं हैं। Address: {booking.pickup} → {booking.destination}</p>;
+
+  return <div className="admin-route-map">
+    <MapCanvas pickupPoint={pickupPoint} dropPoint={dropPoint} routeGeometry={route?.geometry} />
+    <div className="ry-route-summary">
+      {route?.error ? <span>{route.error}</span> : route ? <>
+        <b>{route.distance.toFixed(1)} km</b>
+        <span>लगभग {Math.round(route.duration)} मिनट</span>
+      </> : <span>सड़क का route लोड हो रहा है…</span>}
+      <small>OSRM का अनुमान; वास्तविक दूरी और समय अलग हो सकते हैं।</small>
+    </div>
+    <small className="ry-map-attribution">Map data © OpenStreetMap contributors · Route by OSRM</small>
+  </div>;
 }
