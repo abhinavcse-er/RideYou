@@ -550,3 +550,60 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
  .ry-location-strip{align-items:flex-start;flex-direction:column;gap:8px}.ry-location-separator{width:100%;height:1px}.ry-home~.vehicle-market{padding-top:34px}
 }
 @media(max-width:390px){.ry-brand{font-size:18px;gap:8px}.ry-brand-mark{width:38px;height:38px}.ry-login-link{padding:8px 9px;font-size:9px}.ry-hero-art{height:215px}}
+
+
+/* High-contrast pickup and destination search */
+.ry-route-fields .ry-location-search input,
+.ry-route-fields .ry-location-search input.ry-location-query{
+  color:#f4f7f1 !important;
+  -webkit-text-fill-color:#f4f7f1;
+  background:#0b1710 !important;
+  border:1px solid #52715d !important;
+  caret-color:#f0c575;
+}
+.ry-route-fields .ry-location-search input::placeholder,
+.ry-route-fields .ry-location-search input.ry-location-query::placeholder{
+  color:#c0cec2 !important;
+  -webkit-text-fill-color:#c0cec2;
+  opacity:1;
+}
+.ry-route-fields .ry-location-search input:focus,
+.ry-route-fields .ry-location-search input.ry-location-query:focus{
+  border-color:#8bd6a0 !important;
+  box-shadow:0 0 0 3px rgba(139,214,160,.2) !important;
+  outline:none;
+}
+.ry-route-fields .ry-location-search button{
+  color:#102017;
+  background:#e9b45d;
+  border:1px solid #f0c575;
+  font-weight:800;
+}
+.ry-place-results{
+  overflow:hidden;
+  border:1px solid #52715d;
+  border-radius:8px;
+  background:#14251b;
+  box-shadow:0 12px 28px rgba(0,0,0,.28);
+}
+.ry-place-results button{
+  display:block;
+  width:100%;
+  padding:12px 14px;
+  color:#f0f4ec;
+  background:transparent;
+  border:0;
+  border-bottom:1px solid #2b4434;
+  text-align:left;
+  font-size:13px;
+  line-height:1.55;
+  cursor:pointer;
+}
+.ry-place-results button:last-child{border-bottom:0}
+.ry-place-results button:hover,
+.ry-place-results button:focus-visible{
+  color:#fff;
+  background:#24432f;
+  outline:2px solid #8bd6a0;
+  outline-offset:-2px;
+}
