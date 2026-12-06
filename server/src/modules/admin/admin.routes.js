@@ -74,7 +74,7 @@ router.patch('/bookings/:id/status',async(req,res,next)=>{
     if(!parsed.success)return res.status(400).json({error:'Invalid trip status.'});
     const {data,error}=await supabase.rpc('admin_set_trip_status',{
       p_booking_id:req.params.id,p_status:parsed.data.status,p_note:parsed.data.note,
-      p_admin_id:req.admin.id,p_actor_profile_id:req.user.id,
+      p_admin_id:req.admin.id,p_actor_profile_id:null,p_actor_admin_id:req.admin.id,
     });
     if(error?.code==='P0001')return res.status(409).json({error:'This trip status transition is not allowed.'});
     if(error)throw error;
