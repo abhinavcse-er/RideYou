@@ -1,9 +1,11 @@
 import CustomerPortal from './customer/CustomerPortal.jsx';
+import DriverPortal from './DriverPortal.jsx';
 import AdminPortal from './AdminPortal.jsx';
 
 const roles=[
   {id:'customer',number:'01',title:'Customer',description:'Book rides and follow every trip',icon:'↗'},
-  {id:'admin',number:'02',title:'Admin',description:'MD Kaif · Sujeet Kumar — Manage bookings and operations',icon:'⌘'},
+  {id:'driver',number:'02',title:'Driver',description:'Login and manage assigned trips',icon:'🚘'},
+  {id:'admin',number:'03',title:'Admin',description:'MD Kaif · Sujeet Kumar — Manage bookings and operations',icon:'⌘'},
 ];
 
 export default function AccountDashboard(props){
@@ -17,6 +19,7 @@ export default function AccountDashboard(props){
   };
   const descriptions={
     customer:'Book a four-wheeler and follow your journey.',
+    driver:'Driver login for assigned rides, trip start and trip completion.',
     admin:'Restricted operations access for provisioned RideYou administrators only.',
   };
   return <section className="account-section" id="workspace">
@@ -26,7 +29,7 @@ export default function AccountDashboard(props){
           <span className="eyebrow">RIDEYOU ACCOUNT CENTRE</span>
           <h2>One place.<br/><em>Every journey.</em></h2>
         </div>
-        <p>Book your ride directly or access the secure Admin workspace. Vehicle and driver operations are managed by RideYou Admin.</p>
+        <p>Customers can book rides, Drivers can manage assigned trips, and Admins can manage RideYou operations.</p>
       </header>
       <div className="account-hub">
         <aside className="account-role-rail">
@@ -39,7 +42,7 @@ export default function AccountDashboard(props){
               <span className="account-role-icon">{role.icon}</span>
             </button>)}
           </nav>
-          <div className="account-rail-note"><span>●</span><div><b>Private by design</b><small>Your account data stays in its own secure workspace.</small></div></div>
+          <div className="account-rail-note"><span>●</span><div><b>Private by design</b><small>Each role can access only its permitted workspace.</small></div></div>
         </aside>
         <main className="account-workspace">
           <div className="account-workspace-head">
@@ -47,9 +50,9 @@ export default function AccountDashboard(props){
             <span className="account-security-badge"><i/> SECURE ACCESS</span>
           </div>
           <div className="account-workspace-content">
-            {workspace==='admin'?<AdminPortal {...props}/>:<CustomerPortal {...props}/>}
+            {workspace==='admin' ? <AdminPortal {...props}/> : workspace==='driver' ? <DriverPortal {...props}/> : <CustomerPortal {...props}/>}
           </div>
-          <footer className="account-workspace-foot"><span>RIDEYOU · BIHAR, INDIA</span><span>Need help? Contact RideYou support.</span></footer>
+          <footer className="account-workspace-foot"><span>RIDEYOU · BIHAR, INDIA</span><span>Driver access is limited to Admin-verified accounts.</span></footer>
         </main>
       </div>
       <div className="account-bottom-note"><span>Need help?</span> Contact the RideYou Booking Manager for account assistance.</div>
