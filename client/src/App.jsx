@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import SiteHeader from './components/SiteHeader.jsx';
 import MobileNav from './components/MobileNav.jsx';
 import WelcomeBanner from './components/WelcomeBanner.jsx';
@@ -12,6 +13,13 @@ import useRideYou from './hooks/useRideYou.js';
 
 export default function App(){
  const ride=useRideYou();
+ useEffect(()=>{
+  const requested=new URLSearchParams(window.location.search).get('workspace');
+  if(requested==='driver'){
+   ride.setWorkspace('driver');
+   window.requestAnimationFrame(()=>document.getElementById('workspace')?.scrollIntoView({behavior:'smooth'}));
+  }
+ },[]);
  const openWorkspace=(role)=>{
   ride.setWorkspace(role);
   ride.setAuthStep('email');
