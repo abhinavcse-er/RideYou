@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { money, formatDate } from '../utils/format.js';
 import { AdminBookingRouteMap } from './BiharRoutePicker.jsx';
+import { isFirebaseConfigured } from '../services/firebase.js';
 
 const tabs=[['bookings','Bookings'],['owners','Owners'],['vehicles','Vehicles'],['drivers','Drivers']];
 export default function AdminDashboard({data,loading,error,onRefresh,onQuote,onAssign,onStatus,onOwner,onVehicle,onDriver,onClaimDriver,onUpdateVehicle,onDeleteVehicle,onUpdateDriver,onDeleteDriver,onAddVehicle,busy}){
@@ -39,7 +40,8 @@ export default function AdminDashboard({data,loading,error,onRefresh,onQuote,onA
    <input required pattern="[6-9][0-9]{9}" maxLength="10" inputMode="numeric" placeholder="10-digit mobile" value={driver.phone} onChange={e=>setDriver(v=>({...v,phone:e.target.value.replace(/\D/g,'').slice(0,10)}))}/>
    <input required type="email" maxLength="254" placeholder="Driver ka Google / Gmail address" value={driver.email} onChange={e=>setDriver(v=>({...v,email:e.target.value}))}/>
    <small className="account-helper">Driver ko isi Gmail se Google button dabakar login karna hoga. Sirf Admin dwara registered Gmail ko access milega.</small>
-   <button className="mini primary" disabled={busy}>Create Driver account</button>
+   {!isFirebaseConfigured&&<small className="account-helper">Firebase web config missing hai. Pehle GitHub Actions variables configure karein.</small>}
+   <button className="mini primary" disabled={busy||!isFirebaseConfigured}>Create Driver account</button>
   </form>
   <div className="admin-list">{(data.drivers||[]).map(d=><article className="admin-card" key={d.id}><h4>{d.full_name}</h4><p className="admin-meta">{d.phone} · {d.email||'Google email not linked'} · {d.verification_status} · {d.active?'Active':'Inactive'} · {d.assigned_admin?.display_name||'Admin not assigned'}</p>{!d.admin_id&&<button className="mini primary" disabled={busy} onClick={()=>onClaimDriver(d.id)}>Assign to me</button>}<div className="admin-actions"><button type="button" className="mini" disabled={busy} onClick={()=>{const fullName=window.prompt('Driver name',d.full_name);if(fullName===null)return;const phone=window.prompt('10-digit phone',d.phone);if(phone===null)return;const email=window.prompt('Driver Google/Gmail email',d.email||'');if(email===null)return;const ownerId=window.prompt('Owner ID (UUID), blank = Admin fleet',d.owner_id||'');if(ownerId===null)return;const active=window.confirm('Driver ko Active rakhna hai? OK = Active, Cancel = Inactive');onUpdateDriver(d.id,{fullName,phone,email,ownerId:ownerId.trim()||null,active});}}>Edit driver</button><button type="button" className="mini" disabled={busy} onClick={()=>onDeleteDriver(d.id)}>Delete driver</button></div></article>)}</div></>}
 
