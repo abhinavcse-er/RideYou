@@ -108,7 +108,10 @@ router.patch('/bookings/:id/assign',async(req,res,next)=>{
       p_ride_end_at:parsed.data.rideEndAt,p_admin_id:req.admin.id,p_actor_profile_id:null,p_actor_admin_id:req.admin.id,
     });
     if(error?.code==='23P01')return res.status(409).json({error:'Vehicle or driver already has an overlapping trip.'});
-    if(error?.code==='P0001')return res.status(409).json({error:'Customer acceptance, four-wheeler availability, capacity or driver verification check failed.'});
+    if(error?.code==='P0001'){
+      const messages={BOOKING_NOT_ACCEPTED:'Booking accepted status mein nahi hai. Admin dashboard refresh karein.',INVALID_TRIP_END:'Trip end time pickup time ke baad hona chahiye.',ADMIN_VEHICLE_NOT_AVAILABLE_OR_CAPACITY_LOW:'Selected gaadi active nahi hai, aapke Admin account ki nahi hai, ya passenger seats kam hain.',ADMIN_DRIVER_NOT_VERIFIED_OR_NOT_ASSIGNED_TO_ADMIN:'Selected driver verified/active nahi hai ya is Admin account se assigned nahi hai.',ADMIN_NOT_ACTIVE:'Admin account active nahi hai.'};
+      return res.status(409).json({error:messages[error.message]||'Assignment database validation fail hui: '+String(error.message||'unknown').slice(0,120)});
+    }
     if(error)throw error;
     return res.json({ok:true,booking:data});
   }catch(error){return next(error);}
