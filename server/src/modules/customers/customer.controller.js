@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { registerCustomer, issueCustomerSession, loginCustomer, listCustomerBookings } from './customer.service.js';
+import { registerCustomer, issueCustomerSession, loginCustomer, listCustomerBookings, revokeCustomerSession } from './customer.service.js';
 
 const loginSchema = z.object({
   phone: z.string().regex(/^[6-9]\d{9}$/),
@@ -49,5 +49,12 @@ export async function getCustomerBookings(req, res, next) {
       bookings,
       customer: { name: req.customer.full_name, phone: req.customer.phone },
     });
+  } catch (error) { return next(error); }
+}
+
+export async function postCustomerLogout(req, res, next) {
+  try {
+    await revokeCustomerSession(req.customerSessionId);
+    return res.json({ ok: true });
   } catch (error) { return next(error); }
 }

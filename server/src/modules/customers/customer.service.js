@@ -92,3 +92,9 @@ export async function listCustomerBookings(customerId) {
   if (error) throw error;
   return data || [];
 }
+
+export async function revokeCustomerSession(sessionId) {
+  if (!supabase || !sessionId) return;
+  const { error } = await supabase.from('customer_sessions').delete().eq('id', sessionId);
+  if (error) throw error;
+}

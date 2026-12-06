@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
-import { postCustomerRegister, postCustomerLogin, getCustomerBookings } from './customer.controller.js';
+import { postCustomerRegister, postCustomerLogin, getCustomerBookings, postCustomerLogout } from './customer.controller.js';
 import { requireCustomer } from './customer.middleware.js';
 
 const router = Router();
@@ -22,4 +22,5 @@ const registerLimiter = rateLimit({
 router.post('/register', registerLimiter, postCustomerRegister);
 router.post('/login', loginLimiter, postCustomerLogin);
 router.get('/bookings', requireCustomer, getCustomerBookings);
+router.post('/logout', requireCustomer, postCustomerLogout);
 export default router;
