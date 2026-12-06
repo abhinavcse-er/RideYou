@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">RideYou Bihar journeys</title><desc id="desc">A white SUV on a golden road beside the Ganga river, a Bihar heritage temple and green countryside.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8fc7b5"/><stop offset=".58" stop-color="#e5d7a8"/><stop offset="1" stop-color="#f1bd68"/></linearGradient>
+ <linearGradient id="river" x2="0" y2="1"><stop stop-color="#70b7a3"/><stop offset="1" stop-color="#286e62"/></linearGradient>
+ <linearGradient id="car" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cbd8d1"/></linearGradient>
+ <linearGradient id="road" x2="1" y2="0"><stop stop-color="#f5c56b"/><stop offset="1" stop-color="#df982f"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<rect width="1200" height="760" fill="url(#sky)"/>
+<circle cx="970" cy="145" r="75" fill="#fff0c3" opacity=".75"/>
+<path d="M0 390 Q180 320 340 390 T690 380 T1200 360 V540 H0Z" fill="#477d55"/>
+<path d="M0 440 Q200 390 390 435 T760 425 T1200 410 V600 H0Z" fill="#2f6848"/>
+<!-- Bihar heritage temple / Bodhi-inspired silhouette -->
+<g transform="translate(820 190)" fill="#a86d35">
+ <path d="M35 260h280v18H35zM55 242h240v18H55zM78 220h194v22H78z"/>
+ <path d="M130 220V93h88v127z"/><path d="M125 93l49-94 49 94z"/>
+ <path d="M143 93h62v128h-62z" fill="#d99c55"/><path d="M165 28h17v194h-17z" fill="#9b612f"/>
+ <path d="M104 221V165h-22v56M245 221v-56h-22v56" fill="#b97a3b"/>
+ <path d="M112 166h22v55h-22zM237 166h22v55h-22z" fill="#e4b36c"/>
+ <path d="M147 130h54v9h-54zM147 174h54v9h-54z" fill="#8c552c"/>
+</g>
+<!-- river and bridge -->
+<path d="M0 475 Q180 445 355 485 T720 470 T1200 470 V760H0Z" fill="url(#river)"/>
+<path d="M0 525 Q210 495 410 535 T800 525 T1200 520" fill="none" stroke="#d9e9c8" stroke-width="5" opacity=".5"/>
+<g fill="none" stroke="#d7c49b" stroke-width="12"><path d="M0 445H720"/><path d="M60 445v75M180 445v65M300 445v68M420 445v62M540 445v65M660 445v62"/><path d="M60 445q60-105 120 0M180 445q60-105 120 0M300 445q60-105 120 0M420 445q60-105 120 0M540 445q60-105 120 0"/></g>
+<!-- golden curved road -->
+<path d="M-80 760 Q190 570 510 600 T900 760Z" fill="url(#road)"/>
+<path d="M-20 760 Q235 590 510 625" fill="none" stroke="#fff1c8" stroke-width="9" stroke-dasharray="42 28"/>
+<ellipse cx="550" cy="638" rx="360" ry="40" fill="#10251b" opacity=".28" filter="url(#shadow)"/>
+<!-- SUV -->
+<g transform="translate(185 330)">
+ <path d="M65 205l40-103q17-43 64-50l140-17q52-7 91 34l66 73q31 12 43 44l12 58H39z" fill="url(#car)" stroke="#173b2b" stroke-width="9" stroke-linejoin="round"/>
+ <path d="M174 68l-35 105h142V54zM300 52v121h147l-53-69q-24-30-57-34z" fill="#315b57" stroke="#173b2b" stroke-width="8"/>
+ <path d="M115 181h350" stroke="#f2bd5f" stroke-width="12" stroke-linecap="round"/>
+ <path d="M57 207h75M430 207h83" stroke="#fff2c7" stroke-width="15" stroke-linecap="round"/>
+ <path d="M67 221h410v30H67z" fill="#1d3328"/>
+ <circle cx="151" cy="252" r="49" fill="#15231d" stroke="#d4ddd5" stroke-width="9"/><circle cx="151" cy="252" r="21" fill="#7f9990"/>
+ <circle cx="412" cy="252" r="49" fill="#15231d" stroke="#d4ddd5" stroke-width="9"/><circle cx="412" cy="252" r="21" fill="#7f9990"/>
+ <path d="M70 132l-24 41h67l17-45zM463 153l42 23h-50z" fill="#fff0c6"/>
+ <rect x="268" y="205" width="105" height="24" rx="6" fill="#f4c66f"/><text x="320" y="222" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="800" fill="#193b2b">RIDEYOU</text>
+</g>
+<g fill="#fff" opacity=".8"><path d="M150 150q28-25 56 0q-28-8-56 0z"/><path d="M240 185q24-21 48 0q-24-7-48 0z"/></g>
+</svg>
