@@ -32,7 +32,7 @@ export default function App(){
   <WelcomeBanner/>
   <SiteHeader health={ride.health} onChooseRole={openWorkspace}/>
   <HeroSection onChooseRole={openWorkspace}/>
-  <VehicleSection vehicles={ride.vehicles} loading={ride.loading} error={ride.error} selected={ride.selected} onSelect={id=>ride.setSelected(id)}/>
+  <VehicleSection vehicles={ride.vehicles} loading={ride.loading} error={ride.error} selected={ride.selected} onSelect={id=>ride.setSelected(id)} onRefresh={ride.refreshVehicles} refreshing={ride.vehiclesRefreshing}/>
   <BookingSection booking={ride.booking} setBooking={ride.setBooking} chosen={ride.chosen} submitBooking={ride.submitBooking} error={ride.error} notice={ride.notice} reference={ride.reference} selected={ride.selected} submitting={ride.submitting} customerToken={ride.customerToken} customerUser={ride.customerUser}/>
   <HowItWorks/>
   <AccountSection {...ride}/>

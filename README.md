@@ -13,7 +13,7 @@ The frontend is API-driven. Booking requests and vehicle listings are fetched fr
 - **Frontend:** React 18 + Vite, responsive mobile-first UI, deployed as a static GitHub Pages website.
 - **API:** Node.js 22+ + Express, modular routes and services.
 - **Database:** Supabase PostgreSQL; the service-role key stays on the server.
-- **Customer and Driver authentication:** The API generates a unique 128-bit RideYou Key at account creation/reset. Customers register with name and mobile; Admins create Drivers with name and mobile. Login uses mobile + RideYou Key. Only the SHA-256 key hash is stored in Supabase; session tokens are also stored as hashes.
+- **Customer and Driver authentication:** The API generates a six-character uppercase hexadecimal RideYou Key (0–9, A–F) at account creation/reset. Customers register with name and mobile; Admins create Drivers with name and mobile. Login uses mobile + RideYou Key. Only the SHA-256 key hash is stored in Supabase; session tokens are also stored as hashes.
 - **Admin authentication:** The existing server-verified Admin password session is unchanged. Public Admin signup is disabled. Admins can view customer/driver profiles and reset a lost Key after checking the user's identity; old Keys are never shown again.
 - **Roles:** customer, driver and admin. Admin manages the fleet directly; there is no public Owner or separate mediator workspace.
 - **Admin security:** Admin operations require the existing signed Admin session and an active row in public.admins. Driver Google tokens cannot access Admin endpoints.
@@ -68,9 +68,9 @@ Before enabling Admin access, confirm the two intended profiles have the admin r
 
 ## RideYou Key sign-in
 
-1. Customer enters name and mobile number; the API generates a unique Key and shows it once.
-2. Admin creates Driver account with name and mobile number; the API generates a Key for the Driver.
-3. Login requires the registered mobile number and RideYou Key. No email, password, Google login or OTP is required for Customer/Driver.
+1. Customer enters name and mobile number; the API generates a unique six-character hexadecimal Key and shows it once.
+2. Admin creates Driver account with name and mobile number; the API generates a six-character hexadecimal Key for the Driver.
+3. Login requires the registered mobile number and exactly six hexadecimal characters (0–9, A–F), with no prefix. No email, password, Google login or OTP is required for Customer/Driver.
 4. If a Key is lost, the user contacts Admin. Admin verifies identity and resets the Key. The old Key and active sessions are invalidated.
 5. Only a SHA-256 hash of each Key and each session token is stored in the database. The plaintext Key is returned only once to the creating/resetting Admin or Customer.
 

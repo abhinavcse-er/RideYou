@@ -30,7 +30,7 @@ async function requireDriverSession(req, res, next) {
 router.post('/login', loginLimiter, async (req, res, next) => {
   const parsed = z.object({
     phone: z.string().regex(/^[6-9]\d{9}$/),
-    key: z.string().min(10).max(80),
+    key: z.string().regex(/^[0-9A-Fa-f]{6}$/),
   }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Valid mobile number aur RideYou Key enter karein.' });
   try {
