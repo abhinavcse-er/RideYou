@@ -49,7 +49,7 @@ export default function useRideYou(){
  useEffect(()=>{if(workspace!=='customer'||!statusResult?.reference||!reference||!lookupPhone)return;let active=true;const poll=async()=>{try{const data=await api('/api/bookings/'+encodeURIComponent(reference.trim())+'?phone='+encodeURIComponent(lookupPhone));if(active)setStatusResult(data.booking);}catch{}};const timer=setInterval(poll,20000);return()=>{active=false;clearInterval(timer);};},[workspace,statusResult?.reference,reference,lookupPhone]);
 
  async function refreshAdmin(){if(!adminToken)return;setAdminLoading(true);setAdminError('');try{await api('/api/admin/me',{},adminToken);const result=await api('/api/admin/dashboard',{},adminToken);setAdminData(result);}catch(e){setAdminData(null);setAdminError(e.message);if(/session|login|expire/i.test(e.message))logoutAdmin();}finally{setAdminLoading(false);}}
- async function adminAction(path,body){setAdminBusy(true);setAdminError('');try{await api(path,{method:'PATCH',body:JSON.stringify(body)},adminToken);await refreshAdmin();}catch(e){setAdminError(e.message);}finally{setAdminBusy(false);}}
+ async function adminAction(path,body){setAdminBusy(true);setAdminError('');try{await api(path,{method:'PATCH',body:JSON.stringify(body)},adminToken);await refreshAdmin();return {ok:true};}catch(e){setAdminError(e.message);return {ok:false,error:e.message||'Request complete nahi hui.'};}finally{setAdminBusy(false);}}
  async function adminLogin(admin,password){
   setAdminLoginBusy(true);setAdminLoginError('');
   try{
