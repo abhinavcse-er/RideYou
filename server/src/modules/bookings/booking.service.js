@@ -49,7 +49,7 @@ export async function createPublicBooking(data, customerAccountId) {
   });
 
   if (error) {
-    console.error('Booking insert failed:', error.code || 'database_error');
+    console.error('Booking insert failed:', { code: error.code || 'database_error', message: error.message, details: error.details, hint: error.hint });
     const saveError = new Error('Booking save nahi ho payi. Kripya dobara try karein.');
     saveError.status = 500;
     throw saveError;
