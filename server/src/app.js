@@ -8,6 +8,7 @@ import bookingAcceptRoutes from './modules/bookings/booking.accept.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import customerRoutes from './modules/customers/customer.routes.js';
 import adminRoutes from './modules/admin/admin.routes.js';
+import driverRoutes from './modules/driver/driver.routes.js';
 import ownerRoutes from './modules/owners/owner.routes.js';
 import vehicleRoutes from './modules/vehicles/vehicle.routes.js';
 import supportRoutes from './modules/support/support.routes.js';
@@ -29,6 +30,7 @@ app.get('/api/health',(_req,res)=>res.json({ok:true,service:'rideyou-api',databa
 app.use('/api/auth',authRoutes);
 app.use('/api/customers',customerRoutes);
 app.use('/api/admin',adminRoutes);
+app.use('/api/driver',driverRoutes);
 app.use('/api/owners',ownerRoutes);
 app.use('/api/vehicles',vehicleRoutes);
 app.use('/api/support',supportRoutes);
