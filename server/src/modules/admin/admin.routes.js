@@ -15,7 +15,7 @@ router.use(requireAdminSession);
 const uuid=z.string().uuid();
 const quoteSchema=z.object({fare:z.coerce.number().finite().min(0).max(1000000)});
 const assignSchema=z.object({vehicleId:uuid,driverId:uuid,rideEndAt:z.string().datetime()});
-const statusSchema=z.object({status:z.enum(['started','completed','cancelled']),note:z.string().trim().max(300).optional().default('')});
+const statusSchema=z.object({status:z.enum(['cancelled']),note:z.string().trim().max(300).optional().default('')});
 
 router.get('/me',(req,res)=>res.json({ok:true,admin:req.admin}));
 
@@ -29,6 +29,15 @@ router.get('/dashboard',async(req,res,next)=>{
     ]);
     for(const result of [bookings,drivers,vehicles,customers])if(result.error)throw result.error;
     const rows=bookings.data||[];
+    const bookingIds=rows.filter(row=>row.status==='started').map(row=>row.id);
+    let pendingOtpIds=new Set();
+    if(bookingIds.length){
+      const {data:pendingOtps,error:otpError}=await supabase.from('booking_trip_otps')
+        .select('booking_id').in('booking_id',bookingIds).eq('stage','admin_completion')
+        .is('used_at',null).gt('expires_at',new Date().toISOString());
+      if(otpError)throw otpError;
+      pendingOtpIds=new Set((pendingOtps||[]).map(row=>row.booking_id));
+    }
     const vehicleRows=(vehicles.data||[]).map(vehicle=>({
       ...vehicle,
       photo_url:vehicle.photo_path
@@ -40,7 +49,7 @@ router.get('/dashboard',async(req,res,next)=>{
       awaitingAcceptance:rows.filter(x=>x.status==='quoted').length,
       activeTrips:rows.filter(x=>['assigned','started'].includes(x.status)).length,
       pendingVehicles:(vehicles.data||[]).filter(x=>x.status==='pending').length,
-    },bookings:rows,drivers:drivers.data||[],vehicles:vehicleRows,customers:customers.data||[]});
+    },bookings:rows.map(row=>({...row,adminOtpPending:pendingOtpIds.has(row.id)})),drivers:drivers.data||[],vehicles:vehicleRows,customers:customers.data||[]});
   }catch(error){return next(error);}
 });
 
@@ -120,6 +129,32 @@ router.patch('/bookings/:id/status',async(req,res,next)=>{
   }catch(error){return next(error);}
 });
 
+
+
+router.post('/bookings/:id/verify-completion',async(req,res,next)=>{
+  try{
+    if(!uuid.safeParse(req.params.id).success)return res.status(400).json({error:'Invalid booking id.'});
+    const parsed=z.object({code:z.string().regex(/^\d{4}$/)}).safeParse(req.body);
+    if(!parsed.success)return res.status(400).json({error:'4-digit Admin OTP enter karein.'});
+    const {data:booking,error:bookingError}=await supabase.from('bookings')
+      .select('id,status,admin_id').eq('id',req.params.id).eq('admin_id',req.admin.id).maybeSingle();
+    if(bookingError)throw bookingError;
+    if(!booking)return res.status(404).json({error:'Booking nahi mili ya aapke Admin account ki nahi hai.'});
+    if(booking.status!=='started')return res.status(409).json({error:'Trip Admin verification ke liye ready nahi hai.'});
+    const {data:consumed,error:otpError}=await supabase.rpc('consume_booking_trip_otp',{
+      p_booking_id:booking.id,p_stage:'admin_completion',p_code:parsed.data.code,
+    });
+    if(otpError)throw otpError;
+    if(!consumed)return res.status(400).json({error:'Admin OTP galat, expire ya already use ho chuka hai.'});
+    const {data,error}=await supabase.rpc('admin_set_trip_status',{
+      p_booking_id:booking.id,p_status:'completed',p_note:'Driver and customer OTP verified; Admin final OTP confirmed.',
+      p_admin_id:req.admin.id,p_actor_profile_id:null,p_actor_admin_id:req.admin.id,
+    });
+    if(error?.code==='P0001')return res.status(409).json({error:'Trip completion status transition allowed nahi hai.'});
+    if(error)throw error;
+    return res.json({ok:true,booking:data,message:'Admin verification successful. Trip completed.'});
+  }catch(error){return next(error);}
+});
 
 router.delete('/bookings/:id',async(req,res,next)=>{
   try{

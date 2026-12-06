@@ -46,7 +46,7 @@ export default function CustomerPortal(props) {
         <h3>{customerToken ? 'Aapki bookings' : customerMode === 'register' ? 'Naya customer account' : 'RideYou Key se login'}</h3>
         <p>{customerToken ? 'Aapki bookings aur fare updates yahan milenge.' : 'Email, password ya OTP ki zaroorat nahi hai.'}</p>
       </div>
-      <span className="panel-icon">↗</span>
+      <span className="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span>
     </div>
 
     {customerToken ? <>
@@ -70,6 +70,14 @@ export default function CustomerPortal(props) {
         <strong>{item.pickup} <span>→</span> {item.destination}</strong>
         <div className="customer-ride-meta"><span>{formatDate(item.ride_at)}</span><span>{item.passengers} passenger(s)</span><span>{item.trip_type}</span></div>
         {item.quoted_fare != null && <><b className="customer-fare">{money(item.quoted_fare)}</b>{item.status === 'quoted' && <button className="mini primary" type="button" onClick={() => acceptCustomerQuote(item.reference)}>Accept fare & confirm</button>}</>}
+        {item.pickupOtp && <div className="customer-trip-otp">
+          <div><span className="trip-otp-icon" aria-hidden="true">✓</span><div><b>Pickup OTP</b><small>Driver ko pickup par batayein · valid till {formatDate(item.pickupOtpExpiresAt)}</small></div></div>
+          <strong aria-label="Pickup one-time password">{item.pickupOtp}</strong>
+        </div>}
+        {item.completionOtp && <div className="customer-trip-otp completion">
+          <div><span className="trip-otp-icon" aria-hidden="true">✓</span><div><b>Trip completion OTP</b><small>Destination pahunchne par Driver ko batayein · valid till {formatDate(item.completionOtpExpiresAt)}</small></div></div>
+          <strong aria-label="Trip completion one-time password">{item.completionOtp}</strong>
+        </div>}
         {item.vehicles && <small>Vehicle: {item.vehicles.vehicle_name} · {item.vehicles.registration_number}</small>}
         {item.drivers && <small>Driver: {item.drivers.full_name}</small>}
       </article>) : <div className="empty customer-empty">{customerBusy ? 'Aapki bookings load ho rahi hain.' : 'Abhi koi booking nahi hai. Pehli ride book karte hi yahan dikh jayegi.'}</div>}

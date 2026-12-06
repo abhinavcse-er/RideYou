@@ -85,12 +85,29 @@ export async function findCustomerSession(token) {
 
 export async function listCustomerBookings(customerId) {
   const { data, error } = await supabase.from('bookings')
-    .select('reference,pickup,destination,ride_at,status,quoted_fare,passengers,trip_type,vehicles(vehicle_name,vehicle_class,registration_number),drivers(full_name)')
+    .select('id,reference,pickup,destination,ride_at,status,quoted_fare,passengers,trip_type,vehicles(vehicle_name,vehicle_class,registration_number),drivers(full_name)')
     .eq('customer_account_id', customerId)
     .order('created_at', { ascending: false })
     .limit(50);
   if (error) throw error;
-  return data || [];
+  const bookings = data || [];
+  const ids = bookings.filter(item => ['assigned', 'started'].includes(item.status)).map(item => item.id);
+  if (!ids.length) return bookings;
+  const { data: otpRows, error: otpError } = await supabase.from('booking_trip_otps')
+    .select('booking_id,stage,code,expires_at')
+    .in('booking_id', ids)
+    .in('stage', ['pickup', 'customer_completion'])
+    .is('used_at', null)
+    .gt('expires_at', new Date().toISOString());
+  if (otpError) throw otpError;
+  const otpMap = new Map((otpRows || []).map(row => [row.booking_id + ':' + row.stage, row]));
+  return bookings.map(item => ({
+    ...item,
+    pickupOtp: otpMap.get(item.id + ':pickup')?.code || null,
+    pickupOtpExpiresAt: otpMap.get(item.id + ':pickup')?.expires_at || null,
+    completionOtp: otpMap.get(item.id + ':customer_completion')?.code || null,
+    completionOtpExpiresAt: otpMap.get(item.id + ':customer_completion')?.expires_at || null,
+  }));
 }
 
 export async function revokeCustomerSession(sessionId) {
