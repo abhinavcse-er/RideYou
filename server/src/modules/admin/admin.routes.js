@@ -17,7 +17,7 @@ const statusSchema=z.object({status:z.enum(['started','completed','cancelled']),
 
 router.get('/me',(req,res)=>res.json({ok:true,admin:req.admin}));
 
-router.get('/dashboard',async(_req,res,next)=>{
+router.get('/dashboard',async(req,res,next)=>{
   try{
     const [bookings,owners,drivers,vehicles]=await Promise.all([
       supabase.from('bookings').select('id,reference,customer_name,customer_phone,pickup,destination,pickup_lat,pickup_lon,destination_lat,destination_lon,ride_at,ride_end_at,passengers,trip_type,status,quoted_fare,vehicle_id,driver_id,created_at').order('created_at',{ascending:false}).limit(100),
