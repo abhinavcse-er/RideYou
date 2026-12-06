@@ -22,7 +22,7 @@ router.get('/dashboard',async(req,res,next)=>{
     const [bookings,owners,drivers,vehicles]=await Promise.all([
       supabase.from('bookings').select('id,reference,customer_name,customer_phone,pickup,destination,pickup_lat,pickup_lon,destination_lat,destination_lon,ride_at,ride_end_at,passengers,trip_type,status,quoted_fare,vehicle_id,driver_id,created_at').order('created_at',{ascending:false}).limit(100),
       supabase.from('owners').select('id,business_name,verification_status,profile_id,created_at,profiles(full_name,phone)').order('created_at',{ascending:false}).limit(100),
-      supabase.from('drivers').select('id,profile_id,email,full_name,phone,verification_status,active,owner_id,admin_id,assigned_admin:admins(display_name)').order('created_at',{ascending:false}).limit(100),
+      supabase.from('drivers').select('id,profile_id,email,firebase_uid,full_name,phone,verification_status,active,owner_id,admin_id,assigned_admin:admins(display_name)').order('created_at',{ascending:false}).limit(100),
       supabase.from('vehicles').select('id,vehicle_name,registration_number,seats,vehicle_class,status,base_fare,owner_id,admin_id,driver_id').order('created_at',{ascending:false}).limit(100),
     ]);
     for(const result of [bookings,owners,drivers,vehicles])if(result.error)throw result.error;
@@ -255,9 +255,12 @@ router.patch('/drivers/:id',async(req,res,next)=>{
    if(ownerError)throw ownerError;
    if(!owner||owner.verification_status!=='verified')return res.status(400).json({error:'Linked owner must be verified.'});
   }
-  const {data:existing,error:existingError}=await supabase.from('drivers').select('id,profile_id').eq('id',req.params.id).maybeSingle();
+  const {data:existing,error:existingError}=await supabase.from('drivers').select('id,profile_id,email,firebase_uid').eq('id',req.params.id).maybeSingle();
   if(existingError)throw existingError;
   if(!existing)return res.status(404).json({error:'Driver not found.'});
+  if(parsed.data.email!==undefined && parsed.data.email!==existing.email && existing.firebase_uid){
+   return res.status(409).json({error:'This Driver Google account is already linked. Unlink/relink must be handled separately before changing Gmail.'});
+  }
   if(existing.profile_id){
    const {error:profileError}=await supabase.from('profiles').update({full_name:parsed.data.fullName,phone:parsed.data.phone}).eq('id',existing.profile_id);
    if(profileError)throw profileError;
