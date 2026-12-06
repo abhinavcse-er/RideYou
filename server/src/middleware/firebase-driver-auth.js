@@ -1,5 +1,6 @@
 import { firebaseAdminAuth } from '../config/firebase-admin.js';
 import { supabase } from '../config/supabase.js';
+import { isVerifiedActiveDriver } from '../modules/driver/driver.policy.js';
 
 export async function requireFirebaseDriver(req, res, next) {
   if (!firebaseAdminAuth) {
@@ -36,7 +37,7 @@ export async function requireFirebaseDriver(req, res, next) {
     if (!driver) {
       return res.status(403).json({ error: 'This Gmail is not registered by a RideYou Admin as a Driver.' });
     }
-    if (driver.active !== true || driver.verification_status !== 'verified') {
+    if (!isVerifiedActiveDriver(driver)) {
       return res.status(403).json({ error: 'Driver account is inactive or not verified.' });
     }
 
