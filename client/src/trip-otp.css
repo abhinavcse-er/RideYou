@@ -1,3 +1,6 @@
+:root{font-family:'DM Sans','Noto Sans Devanagari',system-ui,sans-serif;font-synthesis:none;text-rendering:optimizeLegibility}
+body,button,input,select,textarea{font-family:'DM Sans','Noto Sans Devanagari',system-ui,sans-serif}
+h1,h2,h3,h4,.ry-brand,.ry-hero-copy h1,.admin-head h3{font-family:'Manrope','Noto Sans Devanagari',system-ui,sans-serif}
 /* Trip OTP workflow and visual alignment */
 .driver-portal,.customer-portal,.admin-portal,.admin-shell{
   font-family:'DM Sans','Noto Sans Devanagari',Inter,system-ui,sans-serif;
