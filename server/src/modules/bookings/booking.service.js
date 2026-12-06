@@ -17,7 +17,7 @@ export async function createPublicBooking(data, customerAccountId) {
 
   const { data: vehicle, error: vehicleError } = await supabase
     .from('vehicles')
-    .select('id, seats, status, vehicle_class')
+    .select('id, seats, status, vehicle_class, admin_id')
     .eq('id', data.vehicleId)
     .eq('status', 'active')
     .maybeSingle();
@@ -32,6 +32,7 @@ export async function createPublicBooking(data, customerAccountId) {
   const { error } = await supabase.from('bookings').insert({
     reference,
     vehicle_id: data.vehicleId,
+    admin_id: vehicle.admin_id,
     customer_name: data.name,
     customer_phone: data.phone,
     customer_account_id: customerAccountId,
