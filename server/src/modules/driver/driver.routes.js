@@ -77,6 +77,12 @@ router.post('/bookings/:id/otp/request', otpLimiter, async (req, res, next) => {
     if ((stage === 'pickup' && booking.status !== 'assigned') || (stage !== 'pickup' && booking.status !== 'started')) {
       return res.status(409).json({ error: 'Is stage ke liye trip status sahi nahi hai.' });
     }
+    if (stage === 'customer_completion') {
+      const { data: previousOtp, error: previousOtpError } = await supabase.from('booking_trip_otps')
+        .select('used_at').eq('booking_id', booking.id).eq('stage', 'customer_completion').maybeSingle();
+      if (previousOtpError) throw previousOtpError;
+      if (previousOtp?.used_at) return res.status(409).json({ error: 'Customer completion OTP already verified. Ab Admin final OTP request/verify karein.' });
+    }
     if (stage === 'admin_completion') {
       const { data: customerOtp, error: customerOtpError } = await supabase.from('booking_trip_otps')
         .select('used_at').eq('booking_id', booking.id).eq('stage', 'customer_completion').maybeSingle();
