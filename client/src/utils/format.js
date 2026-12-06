@@ -20,8 +20,8 @@ export const toIndiaDateInput = value => {
 };
 
 export const indiaDateTimeToIso = (dateValue, timeValue) => {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(dateValue || '');
-  const time = /^(\\d{2}):(\\d{2})$/.exec(timeValue || '');
+  const match = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(dateValue || '');
+  const time = /^([0-9]{2}):([0-9]{2})$/.exec(timeValue || '');
   if (!match || !time) return '';
 
   const [, yearText, monthText, dayText] = match;
