@@ -5,7 +5,7 @@ export default function AdminPortal(props){
  const {
   adminToken,adminUser,adminLogin,logoutAdmin,adminLoginBusy,adminLoginError,
   adminData,adminLoading,adminError,adminBusy,refreshAdmin,quoteBooking,
-  assignBooking,updateTripStatus,verifyOwner,approveVehicle,addDriver,claimDriver,updateAdminVehicle,deleteAdminVehicle,updateAdminDriver,deleteAdminDriver,
+  assignBooking,updateTripStatus,verifyOwner,approveVehicle,addDriver,addAdminVehicle,claimDriver,updateAdminVehicle,deleteAdminVehicle,updateAdminDriver,deleteAdminDriver,
  }=props;
  const [selectedAdmin,setSelectedAdmin]=useState('md_kaif');
  const [password,setPassword]=useState('');
@@ -18,7 +18,7 @@ export default function AdminPortal(props){
  return <div className="account-panel admin-portal">
   <div className="panel-title"><div><span className="panel-kicker">ADMIN LOGIN</span><h3>{authorised?'RideYou operations':'Admin sign in'}</h3><p>{authorised?'Bookings, owners, vehicles aur drivers manage karein.':'Apna Admin account select karke secure password enter karein.'}</p></div><span className="panel-icon">⌘</span></div>
   <div className="admin-name-list"><b>RideYou Admins</b><span>MD Kaif</span><span>Sujeet Kumar</span></div>
-  {authorised?<><div className="admin-session"><span>Logged in: {adminUser?.display_name||'RideYou Admin'}</span><button className="mini" type="button" onClick={logoutAdmin}>Logout</button></div><AdminDashboard data={adminData} loading={adminLoading} error={adminError} onRefresh={refreshAdmin} onQuote={quoteBooking} onAssign={assignBooking} onStatus={updateTripStatus} onOwner={verifyOwner} onVehicle={approveVehicle} onDriver={addDriver} onClaimDriver={claimDriver} onUpdateVehicle={updateAdminVehicle} onDeleteVehicle={deleteAdminVehicle} onUpdateDriver={updateAdminDriver} onDeleteDriver={deleteAdminDriver} busy={adminBusy}/></>
+  {authorised?<><div className="admin-session"><span>Logged in: {adminUser?.display_name||'RideYou Admin'}</span><button className="mini" type="button" onClick={logoutAdmin}>Logout</button></div><AdminDashboard data={adminData} loading={adminLoading} error={adminError} onRefresh={refreshAdmin} onQuote={quoteBooking} onAssign={assignBooking} onStatus={updateTripStatus} onOwner={verifyOwner} onVehicle={approveVehicle} onDriver={addDriver} onAddVehicle={addAdminVehicle} onClaimDriver={claimDriver} onUpdateVehicle={updateAdminVehicle} onDeleteVehicle={deleteAdminVehicle} onUpdateDriver={updateAdminDriver} onDeleteDriver={deleteAdminDriver} busy={adminBusy}/></>
    :<div className="admin-access-flow">
     <form className="owner-form" onSubmit={submit}>
      <label>Admin account
