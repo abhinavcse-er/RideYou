@@ -134,7 +134,7 @@ router.patch('/bookings/:id/status',async(req,res,next)=>{
 router.post('/bookings/:id/verify-completion',async(req,res,next)=>{
   try{
     if(!uuid.safeParse(req.params.id).success)return res.status(400).json({error:'Invalid booking id.'});
-    const parsed=z.object({code:z.string().regex(/^\\d{4}$/)}).safeParse(req.body);
+    const parsed=z.object({code:z.string().regex(/^\d{4}$/)}).safeParse(req.body);
     if(!parsed.success)return res.status(400).json({error:'4-digit Admin OTP enter karein.'});
     const {data:booking,error:bookingError}=await supabase.from('bookings')
       .select('id,status,admin_id').eq('id',req.params.id).eq('admin_id',req.admin.id).maybeSingle();
