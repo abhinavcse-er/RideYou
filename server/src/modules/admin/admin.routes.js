@@ -138,7 +138,7 @@ router.post('/vehicles',async(req,res,next)=>{
    registrationNumber:z.string().trim().min(5).max(20).regex(/^[A-Za-z0-9 -]+$/),
    seats:z.coerce.number().int().min(4).max(12),
    baseFare:z.coerce.number().min(0).max(1000000).nullable().optional(),
-   photoPath:z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$/i).nullable().optional(),
+   photoPath:z.string().refine(value=>{const parts=value.split('/');return parts.length===2&&uuid.safeParse(parts[0]).success&&/\.webp$/i.test(parts[1])&&uuid.safeParse(parts[1].replace(/\.webp$/i,'')).success;}).nullable().optional(),
   }).safeParse(req.body);
   if(!parsed.success)return res.status(400).json({error:'Vehicle details check karein. Sirf four-wheelers allowed hain.'});
   const input=parsed.data;
@@ -170,7 +170,7 @@ router.post('/vehicles',async(req,res,next)=>{
 
 router.delete('/vehicles/photo',async(req,res,next)=>{
  try{
-  const parsed=z.object({photoPath:z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.webp$/i)}).safeParse(req.body);
+  const parsed=z.object({photoPath:z.string().refine(value=>{const parts=value.split('/');return parts.length===2&&uuid.safeParse(parts[0]).success&&/\.webp$/i.test(parts[1])&&uuid.safeParse(parts[1].replace(/\.webp$/i,'')).success;})}).safeParse(req.body);
   if(!parsed.success||!parsed.data.photoPath.startsWith(req.admin.id+'/'))return res.status(400).json({error:'Invalid vehicle photo path.'});
   const {error}=await supabase.storage.from('vehicle-photos').remove([parsed.data.photoPath]);
   if(error)throw error;
