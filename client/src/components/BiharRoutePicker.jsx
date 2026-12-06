@@ -30,6 +30,7 @@ function loadLeaflet() {
 }
 
 function MapCanvas({ pickupPoint, dropPoint, routeGeometry, onMapPick, activeField }) {
+  const [ready, setReady] = useState(false);
   const elementRef = useRef(null);
   const mapRef = useRef(null);
   const layersRef = useRef(null);
@@ -48,6 +49,7 @@ function MapCanvas({ pickupPoint, dropPoint, routeGeometry, onMapPick, activeFie
       map.on('click', event => pickHandlerRef.current(event.latlng.lat, event.latlng.lng, activeFieldRef.current));
       mapRef.current = map;
       layersRef.current = L.layerGroup().addTo(map);
+      setReady(true);
       setTimeout(() => { if (active) map.invalidateSize(); }, 100);
     }).catch(() => {});
     return () => {
@@ -72,7 +74,7 @@ function MapCanvas({ pickupPoint, dropPoint, routeGeometry, onMapPick, activeFie
     if (routeGeometry?.length) layersRef.current.addLayer(L.polyline(routeGeometry, { color: '#087044', weight: 5, opacity: .85 }));
     if (points.length === 2) map.fitBounds(points, { padding: [28, 28] });
     else if (points.length === 1) map.setView(points[0], 13);
-  }, [pickupPoint?.lat, pickupPoint?.lon, dropPoint?.lat, dropPoint?.lon, routeGeometry]);
+  }, [ready, pickupPoint?.lat, pickupPoint?.lon, dropPoint?.lat, dropPoint?.lon, routeGeometry]);
 
   return <div className="ry-map-canvas" ref={elementRef} aria-label="Pickup aur destination ka map" />;
 }
