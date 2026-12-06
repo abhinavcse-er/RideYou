@@ -159,11 +159,9 @@ router.post('/bookings/:id/verify-completion',async(req,res,next)=>{
 router.delete('/bookings/:id',async(req,res,next)=>{
   try{
     if(!uuid.safeParse(req.params.id).success)return res.status(400).json({error:'Invalid booking id.'});
-    const {data:active,error:activeError}=await supabase.from('bookings')
-      .select('id,status').eq('id',req.params.id).eq('admin_id',req.admin.id)
-      .in('status',['assigned','started']).maybeSingle();
-    if(activeError)throw activeError;
-    if(active)return res.status(409).json({error:'Assigned ya ongoing trip ko pehle safely cancel/resolve karein; abhi delete nahi kar sakte.'});
+    // Admin may remove any booking, including assigned or ongoing trips.
+    // Booking-linked OTPs and event history are removed by their ON DELETE CASCADE
+    // foreign keys; the admin_id predicate keeps deletion scoped to this Admin.
     const {data,error}=await supabase.from('bookings').delete()
       .eq('id',req.params.id).eq('admin_id',req.admin.id).select('id').maybeSingle();
     if(error)throw error;
