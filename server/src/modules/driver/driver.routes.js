@@ -11,7 +11,7 @@ const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHea
 const otpLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 12, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'OTP attempts limit ho gaye. 15 minute baad try karein.' } });
 
 async function requireDriverSession(req, res, next) {
-  const token = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '').trim();
+  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
   if (!token) return res.status(401).json({ error: 'Mobile number aur RideYou Key se login karein.' });
   try {
     const found = await findDriverSession(token);
@@ -23,7 +23,7 @@ async function requireDriverSession(req, res, next) {
 }
 
 router.post('/login', loginLimiter, async (req, res, next) => {
-  const parsed = z.object({ phone: z.string().regex(/^[6-9]\\d{9}$/), key: z.string().regex(/^[0-9A-Fa-f]{6}$/) }).safeParse(req.body);
+  const parsed = z.object({ phone: z.string().regex(/^[6-9]\d{9}$/), key: z.string().regex(/^[0-9A-Fa-f]{6}$/) }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Valid mobile number aur RideYou Key enter karein.' });
   try {
     const result = await loginDriver(parsed.data.phone, parsed.data.key);
@@ -108,7 +108,7 @@ router.post('/bookings/:id/otp/request', otpLimiter, async (req, res, next) => {
 router.post('/bookings/:id/otp/verify', otpLimiter, async (req, res, next) => {
   try {
     if (!z.string().uuid().safeParse(req.params.id).success) return res.status(400).json({ error: 'Invalid booking id.' });
-    const parsed = z.object({ stage: z.enum(['pickup', 'customer_completion']), code: z.string().regex(/^\\d{4}$/) }).safeParse(req.body);
+    const parsed = z.object({ stage: z.enum(['pickup', 'customer_completion']), code: z.string().regex(/^\d{4}$/) }).safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: '4-digit OTP enter karein.' });
     const { data: booking, error: bookingError } = await supabase.from('bookings')
       .select('id,status,driver_id').eq('id', req.params.id).eq('driver_id', req.driver.id).maybeSingle();
