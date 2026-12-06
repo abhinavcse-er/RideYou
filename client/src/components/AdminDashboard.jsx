@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { money, formatDate } from '../utils/format.js';
+import { money, formatDate, toIndiaDateInput, indiaDateTimeToIso } from '../utils/format.js';
 import { AdminBookingRouteMap } from './BiharRoutePicker.jsx';
 
 const tabs=[['bookings','Bookings'],['customers','Customers'],['vehicles','Vehicles'],['drivers','Drivers']];
@@ -9,6 +9,21 @@ export default function AdminDashboard({data,loading,error,onRefresh,onQuote,onA
  if(loading&&!data)return <div className="admin-empty">Admin dashboard load ho raha hai…</div>;
  if(error&&!data)return <div className="notice error">{error}<button className="mini" onClick={onRefresh}>Retry</button></div>;
  const stats=data?.stats||{};
+ const updateAssignment=(booking,field,value)=>setAssignments(current=>{
+  const existing=current[booking.id]||{};
+  return {...current,[booking.id]:{
+   vehicleId:existing.vehicleId||'',
+   driverId:existing.driverId||'',
+   endDate:existing.endDate??toIndiaDateInput(booking.ride_at),
+   endTime:existing.endTime||'',
+   ...existing,
+   [field]:value,
+  }};
+ });
+ const getAssignmentEndAt=booking=>{
+  const assignment=assignments[booking.id]||{};
+  return indiaDateTimeToIso(assignment.endDate??toIndiaDateInput(booking.ride_at),assignment.endTime||'');
+ };
  return <div className="admin-shell">
   <div className="admin-head"><div><span className="eyebrow">RIDEYOU CONTROL ROOM</span><h3>Operations <em>overview</em></h3><p>Bookings, customers, drivers aur four-wheeler fleet ek jagah manage karein.</p></div><button className="mini primary" onClick={onRefresh} disabled={busy}>↻ Refresh</button></div>
   <div className="admin-stats">{[['Total bookings',stats.totalBookings],['New requests',stats.newRequests],['Fare approval',stats.awaitingAcceptance],['Active trips',stats.activeTrips],['Pending vehicles',stats.pendingVehicles]].map(([label,value])=><article key={label}><small>{label}</small><strong>{value??0}</strong></article>)}</div>
@@ -19,7 +34,7 @@ export default function AdminDashboard({data,loading,error,onRefresh,onQuote,onA
    <p className="admin-route">{b.pickup} <b>→</b> {b.destination}</p><button type="button" className="mini admin-route-toggle" onClick={()=>setRouteOpen(v=>({...v,[b.id]:!v[b.id]}))}>{routeOpen[b.id]?'Map band karein':'Map / route dekhein'}</button>{routeOpen[b.id]&&<AdminBookingRouteMap booking={b}/>}<div className="admin-meta"><span>{formatDate(b.ride_at)}</span><span>{b.passengers} passengers</span><span>{b.trip_type}</span><span>{b.customer_phone}</span></div>
    {b.quoted_fare!=null&&<p className="admin-fare">Quoted: <strong>{money(b.quoted_fare)}</strong></p>}
    {b.status==='requested'&&<div className="admin-actions"><input aria-label="Fare in rupees" type="number" min="0" placeholder="Fare ₹" value={fares[b.id]||''} onChange={e=>setFares(v=>({...v,[b.id]:e.target.value}))}/><button className="mini primary" disabled={busy||!fares[b.id]} onClick={()=>onQuote(b.id,fares[b.id])}>Send fare quote</button></div>}
-   {b.status==='accepted'&&<div className="admin-actions admin-assign"><select value={assignments[b.id]?.vehicleId||''} onChange={e=>setAssignments(v=>({...v,[b.id]:{...v[b.id],vehicleId:e.target.value}}))}><option value="">Select four-wheeler</option>{(data.vehicles||[]).filter(v=>v.status==='active'&&v.vehicle_class).map(v=><option key={v.id} value={v.id}>{v.vehicle_name} · {v.registration_number}</option>)}</select><select value={assignments[b.id]?.driverId||''} onChange={e=>setAssignments(v=>({...v,[b.id]:{...v[b.id],driverId:e.target.value}}))}><option value="">Select driver</option>{(data.drivers||[]).filter(d=>d.active&&d.verification_status==='verified'&&d.admin_id===data.admin?.id).map(d=><option key={d.id} value={d.id}>{d.full_name}</option>)}</select><input aria-label="Expected trip end" type="datetime-local" value={assignments[b.id]?.endAt||''} onChange={e=>setAssignments(v=>({...v[b.id],endAt:e.target.value}))}/><button className="mini primary" disabled={busy||!assignments[b.id]?.vehicleId||!assignments[b.id]?.driverId||!assignments[b.id]?.endAt} onClick={()=>onAssign(b.id,assignments[b.id])}>Assign trip</button></div>}
+   {b.status==='accepted'&&<><div className="admin-actions admin-assign"><select aria-label="Select four-wheeler" value={assignments[b.id]?.vehicleId||''} onChange={e=>updateAssignment(b,'vehicleId',e.target.value)}><option value="">Select four-wheeler</option>{(data.vehicles||[]).filter(v=>v.status==='active'&&v.vehicle_class).map(v=><option key={v.id} value={v.id}>{v.vehicle_name} · {v.registration_number}</option>)}</select><select aria-label="Select driver" value={assignments[b.id]?.driverId||''} onChange={e=>updateAssignment(b,'driverId',e.target.value)}><option value="">Select driver</option>{(data.drivers||[]).filter(d=>d.active&&d.verification_status==='verified'&&d.admin_id===data.admin?.id).map(d=><option key={d.id} value={d.id}>{d.full_name}</option>)}</select><input aria-label="Expected trip end date" type="date" min={toIndiaDateInput(b.ride_at)} value={assignments[b.id]?.endDate??toIndiaDateInput(b.ride_at)} onChange={e=>updateAssignment(b,'endDate',e.target.value)}/><input aria-label="Expected trip end time" type="time" value={assignments[b.id]?.endTime||''} onChange={e=>updateAssignment(b,'endTime',e.target.value)}/><button className="mini primary" disabled={busy||!assignments[b.id]?.vehicleId||!assignments[b.id]?.driverId||!getAssignmentEndAt(b)||new Date(getAssignmentEndAt(b)).getTime()<=new Date(b.ride_at).getTime()} onClick={()=>onAssign(b.id,{...assignments[b.id],endAt:getAssignmentEndAt(b)})}>Assign trip</button></div><small className="account-helper">End date booking ki pickup date se auto-fill hai. Trip late tak chale to date badlein; end time bharna zaroori hai. Pickup: {formatDate(b.ride_at)}</small></>}
    {b.status==='assigned'&&<button className="mini primary" disabled={busy} onClick={()=>onStatus(b.id,'started')}>Start trip</button>}
    {b.status==='started'&&<button className="mini primary" disabled={busy} onClick={()=>onStatus(b.id,'completed')}>Mark completed</button>}
   </article>)}</div>}
