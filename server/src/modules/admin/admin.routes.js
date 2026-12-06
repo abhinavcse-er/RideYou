@@ -23,7 +23,7 @@ router.get('/dashboard',async(req,res,next)=>{
       supabase.from('bookings').select('id,reference,customer_name,customer_phone,pickup,destination,pickup_lat,pickup_lon,destination_lat,destination_lon,ride_at,ride_end_at,passengers,trip_type,status,quoted_fare,vehicle_id,driver_id,created_at').order('created_at',{ascending:false}).limit(100),
       supabase.from('owners').select('id,business_name,verification_status,profile_id,created_at,profiles(full_name,phone)').order('created_at',{ascending:false}).limit(100),
       supabase.from('drivers').select('id,profile_id,email,full_name,phone,verification_status,active,owner_id,admin_id,assigned_admin:admins(display_name)').order('created_at',{ascending:false}).limit(100),
-      supabase.from('vehicles').select('id,vehicle_name,registration_number,seats,vehicle_class,status,base_fare,owner_id,driver_id').order('created_at',{ascending:false}).limit(100),
+      supabase.from('vehicles').select('id,vehicle_name,registration_number,seats,vehicle_class,status,base_fare,owner_id,admin_id,driver_id').order('created_at',{ascending:false}).limit(100),
     ]);
     for(const result of [bookings,owners,drivers,vehicles])if(result.error)throw result.error;
     const rows=bookings.data||[];
@@ -94,6 +94,34 @@ router.patch('/owners/:id/verification',async(req,res,next)=>{
   }catch(error){return next(error);}
 });
 
+router.post('/vehicles',async(req,res,next)=>{
+ try{
+  const parsed=z.object({
+   vehicleName:z.string().trim().min(2).max(100),
+   vehicleClass:z.enum(['hatchback','sedan','suv','muv','van','luxury']),
+   registrationNumber:z.string().trim().min(5).max(20).regex(/^[A-Za-z0-9 -]+$/),
+   seats:z.coerce.number().int().min(4).max(12),
+   baseFare:z.coerce.number().min(0).max(1000000).nullable().optional(),
+  }).safeParse(req.body);
+  if(!parsed.success)return res.status(400).json({error:'Vehicle details check karein. Sirf four-wheelers allowed hain.'});
+  const input=parsed.data;
+  const {data:vehicle,error}=await supabase.from('vehicles').insert({
+   owner_id:null,
+   admin_id:req.admin.id,
+   driver_id:null,
+   vehicle_name:input.vehicleName,
+   vehicle_class:input.vehicleClass,
+   registration_number:input.registrationNumber.replace(/\\s+/g,'').toUpperCase(),
+   seats:input.seats,
+   base_fare:input.baseFare??null,
+   status:'active',
+  }).select('id,vehicle_name,vehicle_class,registration_number,seats,base_fare,status,owner_id,admin_id,driver_id').single();
+  if(error?.code==='23505')return res.status(409).json({error:'Ye vehicle number pehle se registered hai.'});
+  if(error)throw error;
+  return res.status(201).json({ok:true,vehicle});
+ }catch(error){return next(error);}
+});
+
 router.patch('/vehicles/:id/approval',async(req,res,next)=>{
   try{
     if(!uuid.safeParse(req.params.id).success)return res.status(400).json({error:'Invalid vehicle id.'});
@@ -109,26 +137,28 @@ router.patch('/vehicles/:id/approval',async(req,res,next)=>{
 router.post('/drivers',async(req,res,next)=>{
   try{
     const parsed=z.object({
-      ownerId:uuid,
+      ownerId:uuid.nullable().optional(),
       fullName:z.string().trim().min(2).max(100),
       phone:z.string().regex(/^[6-9][0-9]{9}$/),
       email:z.string().trim().email().max(254),
     }).safeParse(req.body);
-    if(!parsed.success)return res.status(400).json({error:'Owner, driver name, valid mobile number aur login email required hai.'});
+    if(!parsed.success)return res.status(400).json({error:'Driver name, valid mobile number aur login email required hai.'});
 
-    const input={...parsed.data,email:parsed.data.email.toLowerCase()};
-    const {data:owner,error:ownerError}=await supabase.from('owners')
-      .select('id,verification_status').eq('id',input.ownerId).maybeSingle();
-    if(ownerError)throw ownerError;
-    if(!owner||owner.verification_status!=='verified')return res.status(400).json({error:'Driver ko verified vehicle owner se link karna zaroori hai.'});
+    const input={...parsed.data,email:parsed.data.email.toLowerCase(),ownerId:parsed.data.ownerId??null};
+    if(input.ownerId){
+      const {data:owner,error:ownerError}=await supabase.from('owners')
+        .select('id,verification_status').eq('id',input.ownerId).maybeSingle();
+      if(ownerError)throw ownerError;
+      if(!owner||owner.verification_status!=='verified')return res.status(400).json({error:'Linked owner verified hona chahiye.'});
+    }
 
     const {data:existingDriver,error:lookupError}=await supabase.from('drivers')
       .select('id').eq('phone',input.phone).maybeSingle();
     if(lookupError)throw lookupError;
     if(existingDriver)return res.status(409).json({error:'Is mobile number ka Driver record pehle se hai.'});
 
-    // Create a confirmed Auth identity without sending an invite/confirmation
-    // email. The Driver uses the existing email OTP login flow when signing in.
+    // Admin-created Auth accounts are confirmed without an invite email.
+    // Driver sign-in uses the app's existing email OTP flow.
     const {data:authResult,error:authError}=await supabase.auth.admin.createUser({
       email:input.email,
       email_confirm:true,
@@ -136,7 +166,7 @@ router.post('/drivers',async(req,res,next)=>{
     });
     if(authError){
       if(/already|registered|exists/i.test(authError.message||'')){
-        return res.status(409).json({error:'Ye email pehle se kisi Supabase account mein hai. Driver ke liye alag email enter karein.'});
+        return res.status(409).json({error:'Ye email pehle se kisi Supabase account mein hai. Driver ke liye unique email use karein.'});
       }
       throw authError;
     }
@@ -166,7 +196,6 @@ router.post('/drivers',async(req,res,next)=>{
 
       return res.status(201).json({ok:true,driver,login:{email:input.email,method:'supabase_email_otp'}});
     }catch(error){
-      // Keep Auth, profile and operational Driver rows in sync on failure.
       const {error:cleanupError}=await supabase.auth.admin.deleteUser(authUser.id);
       if(cleanupError)error.cleanupError=cleanupError.message;
       if(error.code==='23505')return res.status(409).json({error:'Is email ya mobile number se linked Driver account pehle se hai.'});
@@ -209,10 +238,19 @@ router.patch('/vehicles/:id',async(req,res,next)=>{
   if(!parsed.success)return res.status(400).json({error:'Vehicle details are invalid.'});
   const input=parsed.data;
   if(input.driverId){
-   const {data:d,error:e}=await supabase.from('drivers').select('id,owner_id,active,verification_status').eq('id',input.driverId).maybeSingle();
-   if(e)throw e;if(!d||!d.active||d.verification_status!=='verified')return res.status(400).json({error:'Choose an active verified driver.'});
-   const {data:v,error:ve}=await supabase.from('vehicles').select('owner_id').eq('id',req.params.id).maybeSingle();
-   if(ve)throw ve;if(!v||v.owner_id!==d.owner_id)return res.status(400).json({error:'Driver and vehicle must belong to the same owner.'});
+   const {data:d,error:e}=await supabase.from('drivers')
+    .select('id,owner_id,admin_id,active,verification_status').eq('id',input.driverId).maybeSingle();
+   if(e)throw e;
+   const {data:v,error:ve}=await supabase.from('vehicles')
+    .select('owner_id,admin_id').eq('id',req.params.id).maybeSingle();
+   if(ve)throw ve;
+   const sameFleet=v&&(
+    (v.owner_id!==null&&d?.owner_id===v.owner_id)||
+    (v.owner_id===null&&d?.owner_id===null&&v.admin_id===req.admin.id)
+   );
+   if(!d||!d.active||d.verification_status!=='verified'||d.admin_id!==req.admin.id||!sameFleet){
+    return res.status(400).json({error:'Driver aur vehicle isi Admin ke managed fleet se hone chahiye.'});
+   }
   }
   const patch={vehicle_name:input.vehicleName,vehicle_class:input.vehicleClass,registration_number:input.registrationNumber.replace(/\\s+/g,'').toUpperCase(),seats:input.seats,base_fare:input.baseFare??null,driver_id:input.driverId??null};
   if(input.photoPath!==undefined)patch.photo_path=input.photoPath;
@@ -236,11 +274,28 @@ router.delete('/vehicles/:id',async(req,res,next)=>{
 router.patch('/drivers/:id',async(req,res,next)=>{
  try{
   if(!uuid.safeParse(req.params.id).success)return res.status(400).json({error:'Invalid driver id.'});
-  const parsed=z.object({ownerId:uuid,fullName:z.string().trim().min(2).max(100),phone:z.string().regex(/^[6-9][0-9]{9}$/),active:z.boolean()}).safeParse(req.body);
+  const parsed=z.object({
+   ownerId:uuid.nullable().optional(),
+   fullName:z.string().trim().min(2).max(100),
+   phone:z.string().regex(/^[6-9][0-9]{9}$/),
+   active:z.boolean(),
+  }).safeParse(req.body);
   if(!parsed.success)return res.status(400).json({error:'Driver details are invalid.'});
-  const {data:owner,error:ownerError}=await supabase.from('owners').select('id,verification_status').eq('id',parsed.data.ownerId).maybeSingle();
-  if(ownerError)throw ownerError;if(!owner||owner.verification_status!=='verified')return res.status(400).json({error:'Driver must belong to a verified owner.'});
-  const {data,error}=await supabase.from('drivers').update({owner_id:parsed.data.ownerId,full_name:parsed.data.fullName,phone:parsed.data.phone,active:parsed.data.active,admin_id:req.admin.id}).eq('id',req.params.id).select('id,owner_id,admin_id,full_name,phone,verification_status,active').maybeSingle();
+  if(parsed.data.ownerId){
+   const {data:owner,error:ownerError}=await supabase.from('owners').select('id,verification_status').eq('id',parsed.data.ownerId).maybeSingle();
+   if(ownerError)throw ownerError;
+   if(!owner||owner.verification_status!=='verified')return res.status(400).json({error:'Linked owner must be verified.'});
+  }
+  const {data:existing,error:existingError}=await supabase.from('drivers').select('id,profile_id').eq('id',req.params.id).maybeSingle();
+  if(existingError)throw existingError;
+  if(!existing)return res.status(404).json({error:'Driver not found.'});
+  if(existing.profile_id){
+   const {error:profileError}=await supabase.from('profiles').update({full_name:parsed.data.fullName,phone:parsed.data.phone}).eq('id',existing.profile_id);
+   if(profileError)throw profileError;
+  }
+  const patch={full_name:parsed.data.fullName,phone:parsed.data.phone,active:parsed.data.active,admin_id:req.admin.id};
+  if(parsed.data.ownerId!==undefined)patch.owner_id=parsed.data.ownerId;
+  const {data,error}=await supabase.from('drivers').update(patch).eq('id',req.params.id).select('id,profile_id,email,owner_id,admin_id,full_name,phone,verification_status,active').maybeSingle();
   if(error?.code==='23505')return res.status(409).json({error:'Driver already exists.'});
   if(error)throw error;if(!data)return res.status(404).json({error:'Driver not found.'});
   return res.json({ok:true,driver:data});
