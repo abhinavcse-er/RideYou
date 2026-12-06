@@ -23,8 +23,8 @@ router.get('/dashboard',async(req,res,next)=>{
   try{
     const [bookings,drivers,vehicles,customers]=await Promise.all([
       supabase.from('bookings').select('id,reference,customer_name,customer_phone,pickup,destination,pickup_lat,pickup_lon,destination_lat,destination_lon,ride_at,ride_end_at,passengers,trip_type,status,quoted_fare,vehicle_id,driver_id,created_at').order('created_at',{ascending:false}).limit(100),
-      supabase.from('drivers').select('id,profile_id,full_name,phone,verification_status,active,admin_id,assigned_admin:admins(display_name)').order('created_at',{ascending:false}).limit(1000),
-      supabase.from('vehicles').select('id,vehicle_name,registration_number,seats,vehicle_class,status,base_fare,photo_path,admin_id,driver_id').order('created_at',{ascending:false}).limit(100),
+      supabase.from('drivers').select('id,profile_id,full_name,phone,verification_status,active,owner_id,admin_id,assigned_admin:admins(display_name)').is('owner_id',null).or('admin_id.is.null,admin_id.eq.'+req.admin.id).order('created_at',{ascending:false}).limit(1000),
+      supabase.from('vehicles').select('id,vehicle_name,registration_number,seats,vehicle_class,status,base_fare,photo_path,admin_id,driver_id').eq('admin_id',req.admin.id).is('owner_id',null).order('created_at',{ascending:false}).limit(100),
       supabase.from('customer_accounts').select('id,full_name,phone,created_at').order('created_at',{ascending:false}).limit(1000),
     ]);
     for(const result of [bookings,drivers,vehicles,customers])if(result.error)throw result.error;
@@ -168,13 +168,23 @@ router.post('/vehicles',async(req,res,next)=>{
  }catch(error){return next(error);}
 });
 
+router.delete('/vehicles/photo',async(req,res,next)=>{
+ try{
+  const parsed=z.object({photoPath:z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.webp$/i)}).safeParse(req.body);
+  if(!parsed.success||!parsed.data.photoPath.startsWith(req.admin.id+'/'))return res.status(400).json({error:'Invalid vehicle photo path.'});
+  const {error}=await supabase.storage.from('vehicle-photos').remove([parsed.data.photoPath]);
+  if(error)throw error;
+  return res.json({ok:true});
+ }catch(error){return next(error);}
+});
+
 router.patch('/vehicles/:id/approval',async(req,res,next)=>{
   try{
     if(!uuid.safeParse(req.params.id).success)return res.status(400).json({error:'Invalid vehicle id.'});
     const parsed=z.object({status:z.enum(['active','inactive','rejected','maintenance']),vehicleClass:z.string().refine(isFourWheelerClass).optional()}).safeParse(req.body);
     if(!parsed.success||(parsed.data.status==='active'&&!parsed.data.vehicleClass))return res.status(400).json({error:'Active vehicles require an approved four-wheeler class.'});
     const {data,error}=await supabase.from('vehicles').update({status:parsed.data.status,vehicle_class:parsed.data.vehicleClass??null})
-      .eq('id',req.params.id).select('id,status,vehicle_class').maybeSingle();
+      .eq('id',req.params.id).eq('admin_id',req.admin.id).is('owner_id',null).select('id,status,vehicle_class').maybeSingle();
     if(error)throw error;if(!data)return res.status(404).json({error:'Vehicle not found.'});
     return res.json({ok:true,vehicle:data});
   }catch(error){return next(error);}
@@ -207,7 +217,7 @@ router.patch('/drivers/:id/claim',async(req,res,next)=>{
   try{
     if(!uuid.safeParse(req.params.id).success)return res.status(400).json({error:'Invalid driver id.'});
     const {data,error}=await supabase.from('drivers').update({admin_id:req.admin.id})
-      .eq('id',req.params.id).is('admin_id',null)
+      .eq('id',req.params.id).is('admin_id',null).is('owner_id',null)
       .select('id,full_name,admin_id').maybeSingle();
     if(error)throw error;
     if(!data){
@@ -235,25 +245,19 @@ router.patch('/vehicles/:id',async(req,res,next)=>{
   }).safeParse(req.body);
   if(!parsed.success)return res.status(400).json({error:'Vehicle details are invalid.'});
   const input=parsed.data;
+  const {data:vehicleRecord,error:vehicleLookupError}=await supabase.from('vehicles').select('id').eq('id',req.params.id).eq('admin_id',req.admin.id).is('owner_id',null).maybeSingle();
+  if(vehicleLookupError)throw vehicleLookupError;
+  if(!vehicleRecord)return res.status(404).json({error:'Admin fleet vehicle not found.'});
   if(input.driverId){
    const {data:d,error:e}=await supabase.from('drivers')
-    .select('id,owner_id,admin_id,active,verification_status').eq('id',input.driverId).maybeSingle();
+    .select('id,active,verification_status,admin_id,owner_id').eq('id',input.driverId).eq('admin_id',req.admin.id).is('owner_id',null).maybeSingle();
    if(e)throw e;
-   const {data:v,error:ve}=await supabase.from('vehicles')
-    .select('owner_id,admin_id').eq('id',req.params.id).maybeSingle();
-   if(ve)throw ve;
-   const sameFleet=v&&(
-    (v.owner_id!==null&&d?.owner_id===v.owner_id)||
-    (v.owner_id===null&&d?.owner_id===null&&v.admin_id===req.admin.id)
-   );
-   if(!d||!d.active||d.verification_status!=='verified'||d.admin_id!==req.admin.id||!sameFleet){
-    return res.status(400).json({error:'Driver aur vehicle isi Admin ke managed fleet se hone chahiye.'});
-   }
+   if(!d||!d.active||d.verification_status!=='verified')return res.status(400).json({error:'Driver isi Admin ka active aur verified driver hona chahiye.'});
   }
   const patch={vehicle_name:input.vehicleName,vehicle_class:input.vehicleClass,registration_number:input.registrationNumber.replace(/\s+/g,'').toUpperCase(),seats:input.seats,base_fare:input.baseFare??null,driver_id:input.driverId??null};
   if(input.photoPath!==undefined)patch.photo_path=input.photoPath;
   if(input.photoPath2!==undefined)patch.photo_path_2=input.photoPath2;
-  const {data,error}=await supabase.from('vehicles').update(patch).eq('id',req.params.id).select('*').maybeSingle();
+  const {data,error}=await supabase.from('vehicles').update(patch).eq('id',req.params.id).eq('admin_id',req.admin.id).is('owner_id',null).select('*').maybeSingle();
   if(error?.code==='23505')return res.status(409).json({error:'Registration number already exists.'});
   if(error)throw error;if(!data)return res.status(404).json({error:'Vehicle not found.'});
   return res.json({ok:true,vehicle:data});
@@ -262,7 +266,7 @@ router.patch('/vehicles/:id',async(req,res,next)=>{
 router.delete('/vehicles/:id',async(req,res,next)=>{
  try{
   if(!uuid.safeParse(req.params.id).success)return res.status(400).json({error:'Invalid vehicle id.'});
-  const {data,error}=await supabase.from('vehicles').delete().eq('id',req.params.id).select('id,photo_path,photo_path_2').maybeSingle();
+  const {data,error}=await supabase.from('vehicles').delete().eq('id',req.params.id).eq('admin_id',req.admin.id).is('owner_id',null).select('id,photo_path,photo_path_2').maybeSingle();
   if(error)throw error;if(!data)return res.status(404).json({error:'Vehicle not found.'});
   const paths=[data.photo_path,data.photo_path_2].filter(Boolean);
   if(paths.length){const {error:storageError}=await supabase.storage.from('vehicle-photos').remove(paths);if(storageError)req.log?.warn?.({storageError},'Vehicle photo cleanup failed');}
@@ -278,7 +282,7 @@ router.patch('/drivers/:id',async(req,res,next)=>{
    active:z.boolean(),
   }).safeParse(req.body);
   if(!parsed.success)return res.status(400).json({error:'Driver details are invalid.'});
-  const {data:existing,error:existingError}=await supabase.from('drivers').select('id,profile_id').eq('id',req.params.id).maybeSingle();
+  const {data:existing,error:existingError}=await supabase.from('drivers').select('id,profile_id').eq('id',req.params.id).eq('admin_id',req.admin.id).is('owner_id',null).maybeSingle();
   if(existingError)throw existingError;
   if(!existing)return res.status(404).json({error:'Driver not found.'});
   if(existing.profile_id){
@@ -286,7 +290,7 @@ router.patch('/drivers/:id',async(req,res,next)=>{
    if(profileError)throw profileError;
   }
   const patch={full_name:parsed.data.fullName,phone:parsed.data.phone,active:parsed.data.active,admin_id:req.admin.id,owner_id:null};
-  const {data,error}=await supabase.from('drivers').update(patch).eq('id',req.params.id).select('id,profile_id,email,owner_id,admin_id,full_name,phone,verification_status,active').maybeSingle();
+  const {data,error}=await supabase.from('drivers').update(patch).eq('id',req.params.id).eq('admin_id',req.admin.id).is('owner_id',null).select('id,profile_id,email,owner_id,admin_id,full_name,phone,verification_status,active').maybeSingle();
   if(error?.code==='23505')return res.status(409).json({error:'Driver already exists.'});
   if(error)throw error;if(!data)return res.status(404).json({error:'Driver not found.'});
   return res.json({ok:true,driver:data});
@@ -297,7 +301,7 @@ router.delete('/drivers/:id',async(req,res,next)=>{
   if(!uuid.safeParse(req.params.id).success)return res.status(400).json({error:'Invalid driver id.'});
   const {data:assigned,error:bookingError}=await supabase.from('bookings').select('id').eq('driver_id',req.params.id).in('status',['assigned','started']).limit(1);
   if(bookingError)throw bookingError;if(assigned?.length)return res.status(409).json({error:'Driver has an active trip and cannot be deleted.'});
-  const {data,error}=await supabase.from('drivers').delete().eq('id',req.params.id).select('id').maybeSingle();
+  const {data,error}=await supabase.from('drivers').delete().eq('id',req.params.id).eq('admin_id',req.admin.id).is('owner_id',null).select('id').maybeSingle();
   if(error)throw error;if(!data)return res.status(404).json({error:'Driver not found.'});
   return res.json({ok:true,deletedId:data.id});
  }catch(error){return next(error);}
