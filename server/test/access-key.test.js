@@ -5,6 +5,7 @@ import { generateAccessKey, normalizeAccessKey, hashAccessKey } from '../src/mod
 test('generated RideYou keys use the readable grouped format', () => {
   const key = generateAccessKey();
   assert.match(key, /^RY(?:-[0-9A-F]{4}){8}$/);
+  assert.equal(key.length, 42);
 });
 
 test('key normalization accepts lowercase and missing separators', () => {
