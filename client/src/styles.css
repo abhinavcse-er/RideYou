@@ -402,3 +402,9 @@ body{background:#fbf9f1;color:var(--ink)}
 
 /* One-time RideYou credential display */
 .access-key-value{display:block;margin:9px 0;padding:12px;border:1px dashed currentColor;border-radius:8px;font:800 15px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:1px;overflow-wrap:anywhere;user-select:all}
+
+/* Admin-only fleet photo picker and preview */
+.admin-driver-form .admin-vehicle-photo-field{grid-column:span 2;display:grid;gap:6px;min-width:0;color:var(--ink);font-size:11px;font-weight:700}
+.admin-driver-form .admin-vehicle-photo-field input[type=file]{width:100%;min-width:0;box-sizing:border-box;padding:8px;background:#fff;border:1px dashed #b9cabb;border-radius:8px;font-size:11px}
+.admin-vehicle-photo-preview{display:block;width:100%;max-width:220px;height:118px;object-fit:cover;border-radius:8px;border:1px solid var(--line);margin:8px 0}
+@media(max-width:720px){.admin-driver-form .admin-vehicle-photo-field{grid-column:1/-1}}

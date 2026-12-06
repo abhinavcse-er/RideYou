@@ -22,8 +22,6 @@ export default function App(){
  },[]);
  const openWorkspace=(role)=>{
   ride.setWorkspace(role);
-  ride.setAuthStep('email');
-  ride.setOtp('');
   ride.setError('');
   ride.setNotice('');
   document.getElementById('workspace')?.scrollIntoView({behavior:'smooth'});

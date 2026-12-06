@@ -1,6 +1,6 @@
 # RideYou — four-wheeler booking platform
 
-RideYou connects customers with verified local vehicle owners through a booking workflow coordinated by the RideYou **Admin** team. This product supports four-wheelers only: hatchbacks, sedans, SUVs, MUVs, vans and luxury cars. Two-wheelers are not part of the service.
+RideYou connects customers with an Admin-managed four-wheeler fleet and verified Drivers through a booking workflow coordinated by the RideYou **Admin** team. This product supports four-wheelers only: hatchbacks, sedans, SUVs, MUVs, vans and luxury cars. Two-wheelers are not part of the service.
 
 ## Website
 
@@ -58,10 +58,13 @@ Run these SQL files in Supabase SQL Editor in this order, after the existing `su
 5. `supabase/migrations/20261128_05_support_requests.sql`
 6. `supabase/migrations/20261128_06_customer_booking_read_permissions.sql`
 7. `supabase/migrations/20261130_02_admin_driver_ownership.sql`
-8. `supabase/migrations/20261130_03_vehicle_photo_storage.sql`
+8. `supabase/migrations/20261130_03_vehicle_photo_storage.sql` (legacy Owner upload setup)
 9. `supabase/migrations/20261206_11_rideyou_access_keys.sql`
+10. `supabase/migrations/20261206_12_vehicle_backend_write_permissions.sql`
+11. `supabase/migrations/20261206_13_booking_backend_insert_permission.sql`
+12. `supabase/migrations/20261206_14_admin_vehicle_photo_storage.sql`
 
-The first migration renames the legacy mediator enum value to admin, renames mediators to admins, and renames the booking foreign key. The next two add four-wheeler classification, customer quote acceptance, and atomic booking operations. The fourth creates customer accounts/sessions, the fifth adds support requests, and the sixth grants the trusted API role the read access needed for customer booking history. The seventh assigns Drivers to the Admin who creates them and renames the two initial Admin display names to MD Kaif and Sujjet Kumar. The eighth creates the vehicle photo bucket and upload/delete policies. The ninth adds RideYou Key hashes and Driver sessions, makes the old Customer password column nullable, and restricts credential tables to the server-side service role.
+The first migration renames the legacy mediator enum value to admin, renames mediators to admins, and renames the booking foreign key. The next two add four-wheeler classification, customer quote acceptance, and atomic booking operations. The fourth creates customer accounts/sessions, the fifth adds support requests, and the sixth grants the trusted API role the read access needed for customer booking history. The seventh assigns Drivers to the Admin who creates them and renames the two initial Admin display names to MD Kaif and Sujjet Kumar. The legacy eighth migration created Owner-scoped photo policies. The ninth adds RideYou Key hashes and Driver sessions, makes the old Customer password column nullable, and restricts credential tables to the server-side service role. The twelfth migration grants the trusted API role fleet write access; the thirteenth grants it booking INSERT access without opening browser-role INSERT; the fourteenth creates the public WebP photo bucket for Admin-managed vehicle uploads and retires Owner upload policies.
 
 Legacy `20261206_08_driver_email_accounts.sql` and `20261206_10_firebase_driver_auth.sql` migrations are not required for the new Key-based login. If already applied, their old columns/functions can remain unused.
 Before enabling Admin access, confirm the two intended profiles have the admin role and active rows in public.admins. The two initial Admin display names are MD Kaif and Sujjet Kumar. Their Supabase Auth email accounts must already exist and their profiles/admin rows must be provisioned by management; do not create Admin accounts through public signup.
@@ -94,7 +97,7 @@ GitHub Actions runs the server policy tests and frontend production build on pus
 - Configure Render environment variables and GitHub Actions repository variables for the deployed API and Supabase public client settings.
 - Run end-to-end tests with real Customer, Driver and Admin test accounts, including Key reset and session invalidation.
 - Verify vehicle/driver conflict rejection and audit events under concurrent requests.
-- Verify Storage uploads and privacy policies before enabling photo uploads.
+- Verify Admin-issued signed photo uploads, public image rendering and cleanup after failed vehicle creation.
 - Check monitoring, backups, restore procedure, rate limits and abuse controls.
 
 Free-tier hosting may sleep, pause or impose quotas. Zero latency cannot be guaranteed; the application should show clear loading/error states and be measured under real traffic before being described as production-reliable.
