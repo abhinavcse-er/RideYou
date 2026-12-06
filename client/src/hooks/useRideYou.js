@@ -53,7 +53,8 @@ export default function useRideYou(){
    sessionStorage.setItem('rideyou_admin_token',result.token);
    sessionStorage.setItem('rideyou_admin_user',JSON.stringify(result.admin));
    setAdminToken(result.token);setAdminUser(result.admin);
-   const [me,dashboard]=await Promise.all([api('/api/admin/me',{},result.token),api('/api/admin/dashboard',{},result.token)]);
+   await api('/api/admin/me',{},result.token);
+   const dashboard=await api('/api/admin/dashboard',{},result.token);
    setAdminData(dashboard);setAdminError('');return true;
   }catch(e){setAdminLoginError(e.message);return false;}finally{setAdminLoginBusy(false);}
  }
@@ -66,7 +67,7 @@ export default function useRideYou(){
  async function updateTripStatus(id,status){return adminAction('/api/admin/bookings/'+id+'/status',{status});}
  async function verifyOwner(id,status){return adminAction('/api/admin/owners/'+id+'/verification',{status});}
  async function approveVehicle(id,status,vehicleClass){return adminAction('/api/admin/vehicles/'+id+'/approval',{status,vehicleClass});}
- async function addDriver(value){setAdminBusy(true);setAdminError('');try{await api('/api/admin/drivers',{method:'POST',body:JSON.stringify(value)},token);await refreshAdmin();}catch(e){setAdminError(e.message);}finally{setAdminBusy(false);}}
+ async function addDriver(value){setAdminBusy(true);setAdminError('');try{await api('/api/admin/drivers',{method:'POST',body:JSON.stringify(value)},adminToken);await refreshAdmin();}catch(e){setAdminError(e.message);}finally{setAdminBusy(false);}}
  async function claimDriver(id){return adminAction('/api/admin/drivers/'+id+'/claim',{});}
 
  async function registerCustomer(payload){
