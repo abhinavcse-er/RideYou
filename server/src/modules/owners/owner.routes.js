@@ -20,6 +20,7 @@ const vehicleInput = z.object({
   seats: z.coerce.number().int().min(4).max(12),
   driverId: z.string().uuid().optional().nullable(),
   baseFare: z.coerce.number().min(0).max(1000000).optional().nullable(),
+  photoPath: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.webp$/i).optional().nullable(),
   photoPath2: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$/i).optional().nullable(),
 });
 async function getOwner(profileId) {
@@ -113,6 +114,7 @@ router.patch('/vehicles/:id',requireAuth,requireRole('owner'),async(req,res,next
   const parsed=vehicleInput.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'Vehicle details are invalid.'});
   const owner=await getOwner(req.user.id);if(!owner||owner.verification_status!=='verified')return res.status(403).json({error:'Verified owner access required.'});
   const input=parsed.data;
+  for(const photoPath of [input.photoPath,input.photoPath2].filter(Boolean)){const prefix=req.user.id+'/';if(!photoPath.startsWith(prefix))return res.status(403).json({error:'Photo path aapke owner account se match nahi karta.'});const fileName=photoPath.slice(prefix.length);const {data:files,error:storageError}=await supabase.storage.from('vehicle-photos').list(req.user.id,{limit:100,search:fileName});if(storageError)throw storageError;if(!(files||[]).some(file=>file.name===fileName))return res.status(400).json({error:'Vehicle photo upload nahi mili. Dobara photo chunein.'});}
   if(input.driverId){const {data:d,error:e}=await supabase.from('drivers').select('id').eq('id',input.driverId).eq('owner_id',owner.id).eq('active',true).eq('verification_status','verified').maybeSingle();if(e)throw e;if(!d)return res.status(400).json({error:'Select your own active verified driver.'});}
   const {data,error}=await supabase.from('vehicles').update({vehicle_name:input.vehicleName,vehicle_class:input.vehicleClass,registration_number:input.registrationNumber.replace(/\\s+/g,'').toUpperCase(),seats:input.seats,driver_id:input.driverId||null,base_fare:input.baseFare??null,photo_path:input.photoPath||null,photo_path_2:input.photoPath2||null,status:'pending'}).eq('id',req.params.id).eq('owner_id',owner.id).select('id,status').maybeSingle();
   if(error?.code==='23505')return res.status(409).json({error:'Ye registration number pehle se registered hai.'});
