@@ -95,6 +95,16 @@ export default function DriverPortal() {
   async function login() {
     setError('');
     setNotice('');
+
+    // Google blocks OAuth from embedded Android WebViews. Ask the native
+    // wrapper to open the same Driver workspace in the system browser.
+    if (window.ReactNativeWebView?.postMessage) {
+      window.ReactNativeWebView.postMessage(JSON.stringify({
+        type: 'RIDEYOU_OPEN_DRIVER_LOGIN_IN_BROWSER',
+      }));
+      setNotice('Google login ke liye supported browser khul raha hai.');
+      return;
+    }
     if (!firebaseAuth || !isFirebaseConfigured) {
       setError('Firebase configuration missing hai. App Admin ko Firebase project setup karna hoga.');
       return;
