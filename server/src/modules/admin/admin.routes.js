@@ -111,7 +111,7 @@ router.post('/vehicles',async(req,res,next)=>{
    driver_id:null,
    vehicle_name:input.vehicleName,
    vehicle_class:input.vehicleClass,
-   registration_number:input.registrationNumber.replace(/\\s+/g,'').toUpperCase(),
+   registration_number:input.registrationNumber.replace(/\s+/g,'').toUpperCase(),
    seats:input.seats,
    base_fare:input.baseFare??null,
    status:'active',
@@ -252,7 +252,7 @@ router.patch('/vehicles/:id',async(req,res,next)=>{
     return res.status(400).json({error:'Driver aur vehicle isi Admin ke managed fleet se hone chahiye.'});
    }
   }
-  const patch={vehicle_name:input.vehicleName,vehicle_class:input.vehicleClass,registration_number:input.registrationNumber.replace(/\\s+/g,'').toUpperCase(),seats:input.seats,base_fare:input.baseFare??null,driver_id:input.driverId??null};
+  const patch={vehicle_name:input.vehicleName,vehicle_class:input.vehicleClass,registration_number:input.registrationNumber.replace(/\s+/g,'').toUpperCase(),seats:input.seats,base_fare:input.baseFare??null,driver_id:input.driverId??null};
   if(input.photoPath!==undefined)patch.photo_path=input.photoPath;
   if(input.photoPath2!==undefined)patch.photo_path_2=input.photoPath2;
   const {data,error}=await supabase.from('vehicles').update(patch).eq('id',req.params.id).select('*').maybeSingle();
