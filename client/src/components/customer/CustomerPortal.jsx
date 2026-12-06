@@ -46,7 +46,7 @@ export default function CustomerPortal(props) {
         <h3>{customerToken ? 'Aapki bookings' : customerMode === 'register' ? 'Naya customer account' : 'RideYou Key se login'}</h3>
         <p>{customerToken ? 'Aapki bookings aur fare updates yahan milenge.' : 'Email, password ya OTP ki zaroorat nahi hai.'}</p>
       </div>
-      <span className="panel-icon">↗</span>
+      <span className="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span>
     </div>
 
     {customerToken ? <>
