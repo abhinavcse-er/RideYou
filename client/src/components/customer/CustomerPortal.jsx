@@ -86,7 +86,7 @@ export default function CustomerPortal(props) {
         <p className="account-helper">Account bante hi aapki unique RideYou Key screen par milegi. Use sambhal kar rakhein.</p>
       </form> : <form className="owner-form customer-login-form" onSubmit={submitLogin}>
         <label>Mobile number<input value={loginDetails.phone} onChange={e => setLoginDetails(v => ({ ...v, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))} required pattern="[6-9][0-9]{9}" inputMode="numeric" autoComplete="tel" placeholder="Registered mobile number"/></label>
-        <label>RideYou Key<input value={loginDetails.key} onChange={e => setLoginDetails(v => ({ ...v, key: e.target.value.toUpperCase() }))} required maxLength="40" autoCapitalize="characters" autoComplete="off" placeholder="RY-XXXX-XXXX-..."/></label>
+        <label>RideYou Key<input value={loginDetails.key} onChange={e => setLoginDetails(v => ({ ...v, key: e.target.value.toUpperCase() }))} required maxLength="42" autoCapitalize="characters" autoComplete="off" placeholder="RY-XXXX-XXXX-..."/></label>
         {(formError || customerError) && <div className="notice error" role="alert">{formError || customerError}</div>}
         <button className="submit" disabled={formBusy || customerBusy}>{formBusy || customerBusy ? 'Please wait…' : 'Login karein'} <span>↗</span></button>
         <p className="account-helper">RideYou Key bhool gaye? Admin/Booking Manager se sampark karein. Verification ke baad nayi Key milegi.</p>
