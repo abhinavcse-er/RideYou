@@ -1,23 +1,14 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import rateLimit from 'express-rate-limit';
-import { requireAuth, requireRole } from '../../middleware/auth.js';
+import { adminLoginLimiter, loginAdmin, requireAdminSession } from './admin.auth.js';
 import { supabase } from '../../config/supabase.js';
 import { isFourWheelerClass } from './admin.policy.js';
 
 const router = Router();
+router.post('/login', adminLoginLimiter, loginAdmin);
 router.use(rateLimit({windowMs:15*60*1000,limit:120,standardHeaders:'draft-7',legacyHeaders:false}));
-router.use(requireAuth, requireRole('admin'));
-router.use(async (req,res,next)=>{
-  try {
-    const {data,error}=await supabase.from('admins').select('id,display_name,active')
-      .eq('profile_id',req.user.id).maybeSingle();
-    if(error) throw error;
-    if(!data?.active) return res.status(403).json({error:'Admin access is not active.'});
-    req.admin=data;
-    return next();
-  } catch(error){return next(error);}
-});
+router.use(requireAdminSession);
 
 const uuid=z.string().uuid();
 const quoteSchema=z.object({fare:z.coerce.number().finite().min(0).max(1000000)});
@@ -52,7 +43,7 @@ router.patch('/bookings/:id/quote',async(req,res,next)=>{
     const parsed=quoteSchema.safeParse(req.body);
     if(!parsed.success)return res.status(400).json({error:'Valid fare amount required.'});
     const {data,error}=await supabase.rpc('admin_quote_booking',{
-      p_booking_id:req.params.id,p_fare:parsed.data.fare,p_admin_id:req.admin.id,p_actor_profile_id:req.user.id,
+      p_booking_id:req.params.id,p_fare:parsed.data.fare,p_admin_id:req.admin.id,p_actor_profile_id:null,p_actor_admin_id:req.admin.id,
     });
     if(error?.code==='P0001')return res.status(409).json({error:'Only a new request can receive a fare quote.'});
     if(error)throw error;
@@ -67,7 +58,7 @@ router.patch('/bookings/:id/assign',async(req,res,next)=>{
     if(!parsed.success)return res.status(400).json({error:'Vehicle, driver and expected trip end are required.'});
     const {data,error}=await supabase.rpc('admin_assign_booking',{
       p_booking_id:req.params.id,p_vehicle_id:parsed.data.vehicleId,p_driver_id:parsed.data.driverId,
-      p_ride_end_at:parsed.data.rideEndAt,p_admin_id:req.admin.id,p_actor_profile_id:req.user.id,
+      p_ride_end_at:parsed.data.rideEndAt,p_admin_id:req.admin.id,p_actor_profile_id:null,p_actor_admin_id:req.admin.id,
     });
     if(error?.code==='23P01')return res.status(409).json({error:'Vehicle or driver already has an overlapping trip.'});
     if(error?.code==='P0001')return res.status(409).json({error:'Customer acceptance, four-wheeler availability, capacity or driver verification check failed.'});
