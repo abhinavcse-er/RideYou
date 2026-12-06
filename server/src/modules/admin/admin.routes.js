@@ -15,7 +15,7 @@ router.use(requireAdminSession);
 const uuid=z.string().uuid();
 const quoteSchema=z.object({fare:z.coerce.number().finite().min(0).max(1000000)});
 const assignSchema=z.object({vehicleId:uuid,driverId:uuid,rideEndAt:z.string().datetime()});
-const statusSchema=z.object({status:z.enum(['started','completed','cancelled']),note:z.string().trim().max(300).optional().default('')});
+const statusSchema=z.object({status:z.enum(['cancelled']),note:z.string().trim().max(300).optional().default('')});
 
 router.get('/me',(req,res)=>res.json({ok:true,admin:req.admin}));
 
