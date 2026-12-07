@@ -1,3 +1,4 @@
+import Icon from './Icon.jsx';
 import { useEffect, useState } from 'react';
 import { api } from '../services/api.js';
 
@@ -7,7 +8,7 @@ function displayRideTime(value) {
 }
 function MapLink({label,place,lat,lon}) {
   const query = lat != null && lon != null && Number.isFinite(Number(lat)) && Number.isFinite(Number(lon)) ? lat + ',' + lon : place;
-  return <a className="driver-map-link" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query||'')} target="_blank" rel="noreferrer"><span aria-hidden="true">⌖</span>{label}</a>;
+  return <a className="driver-map-link" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query||'')} target="_blank" rel="noreferrer"><Icon name="map" size={16}/>{label}</a>;
 }
 function TripIcon({type}) {
   const paths = {
@@ -110,7 +111,7 @@ export default function DriverPortal() {
     {!driver ? <form className="owner-form driver-login-form" onSubmit={login}>
       <label>Mobile number<input value={loginDetails.phone} onChange={e => setLoginDetails(v => ({ ...v, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))} required pattern="[6-9][0-9]{9}" maxLength="10" inputMode="numeric" autoComplete="tel" placeholder="Registered 10-digit mobile"/></label>
       <label>6-digit hexadecimal Key<input value={loginDetails.key} onChange={e => setLoginDetails(v => ({ ...v, key: e.target.value.replace(/[^0-9a-f]/gi, '').toUpperCase().slice(0, 6) }))} required minLength="6" maxLength="6" pattern="[0-9A-Fa-f]{6}" autoCapitalize="characters" autoComplete="off" placeholder="e.g. A3F09C"/></label>
-      <button className="submit" type="submit" disabled={busy}>{busy ? 'कृपया रुकें…' : 'Driver Login'} <span>↗</span></button>
+      <button className="submit" type="submit" disabled={busy}>{busy ? 'कृपया रुकें…' : 'Driver Login'} <span><Icon name="arrow" size={17}/></span></button>
       <p className="account-helper">Driver account Admin banata hai. Key bhoolne par Admin se sampark karein.</p>
     </form> : <div className="driver-dashboard">
       <div className="customer-account-bar driver-account-bar">
