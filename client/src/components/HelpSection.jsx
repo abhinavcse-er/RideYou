@@ -1,3 +1,4 @@
+import Icon from './Icon.jsx';
 import { useState } from 'react';
 
 const topics=[
@@ -20,7 +21,7 @@ export default function HelpSection({submitSupportRequest}){
    <div className="help-heading"><div><span className="eyebrow">RIDEYOU SUPPORT</span><h2>Need a hand?<br/><em>We’re here to help.</em></h2></div><p>Account registration, OTP, vehicle approval or booking updates — find a quick answer or send our team a support request.</p></div>
    <div className="help-grid">
     <div className="help-faq"><div className="help-label">QUICK ANSWERS</div>
-     {topics.map((topic,index)=><details className="help-faq-item" key={topic.title} open={index===0}><summary><span>{String(index+1).padStart(2,'0')}</span>{topic.title}<b>＋</b></summary><p>{topic.body}</p></details>)}
+     {topics.map((topic,index)=><details className="help-faq-item" key={topic.title} open={index===0}><summary><span>{String(index+1).padStart(2,'0')}</span>{topic.title}<b className="help-chevron"><Icon name="plus" size={16}/></b></summary><p>{topic.body}</p></details>)}
     </div>
     <form className="help-form" onSubmit={submit}>
      <div className="help-form-title"><span className="panel-kicker">SEND A REQUEST</span><h3>Talk to RideYou</h3><p>Share enough detail so the team can identify and resolve your issue.</p></div>
@@ -32,7 +33,7 @@ export default function HelpSection({submitSupportRequest}){
      <label>What do you need help with?<input value={form.subject} onChange={e=>setForm(v=>({...v,subject:e.target.value}))} required minLength="3" maxLength="120"/></label>
      <label>Message / booking reference<textarea value={form.message} onChange={e=>setForm(v=>({...v,message:e.target.value}))} required minLength="10" maxLength="1200" rows="4" placeholder="Describe the issue. Add your booking reference when relevant."/></label>
      {error&&<div className="notice error" role="alert">{error}</div>}{notice&&<div className="notice success" role="status">{notice}</div>}
-     <button className="submit" disabled={busy}>{busy?'Sending request…':'Send support request'} <span>↗</span></button>
+     <button className="submit" disabled={busy}>{busy?'Sending request…':'Send support request'} <span><Icon name="arrow" size={17}/></span></button>
      <small className="privacy">Your request is stored securely for the RideYou team to review.</small>
     </form>
    </div>
