@@ -1,10 +1,11 @@
+import Icon from './Icon.jsx';
 import BiharRoutePicker from './BiharRoutePicker.jsx';
 
 export default function BookingForm({booking,setBooking,chosen,submitBooking,error,notice,reference,selected,submitting,customerToken,customerUser}){
  const update=(field,value)=>setBooking(current=>({...current,[field]:value}));
  return <form className="form ry-booking-form booking-form-v2" onSubmit={submitBooking}>
   <div className="form-title"><div><small>BOOK YOUR RIDE</small><h3>यात्रा की जानकारी भरें</h3></div><span>SECURE REQUEST</span></div>
-  {customerToken?<div className="booking-account-chip"><span>✓</span><div><b>{customerUser?.name||'Customer account active'}</b><small>{customerUser?.phone||customerUser?.email||'Signed in to RideYou'}</small></div><a href="#workspace">मेरा खाता</a></div>:<div className="booking-auth-gate"><div><b>पहले ग्राहक लॉगिन करें</b><p>बुकिंग भेजने के लिए ग्राहक अकाउंट में लॉगिन या रजिस्टर करें।</p></div><a href="#workspace">अकाउंट खोलें <span>↗</span></a></div>}
+  {customerToken?<div className="booking-account-chip"><span><Icon name="check" size={17}/></span><div><b>{customerUser?.name||'Customer account active'}</b><small>{customerUser?.phone||customerUser?.email||'Signed in to RideYou'}</small></div><a href="#workspace">मेरा खाता</a></div>:<div className="booking-auth-gate"><div><b>पहले ग्राहक लॉगिन करें</b><p>बुकिंग भेजने के लिए ग्राहक अकाउंट में लॉगिन या रजिस्टर करें।</p></div><a href="#workspace">अकाउंट खोलें <span><Icon name="arrow" size={17}/></span></a></div>}
   <label>चुनी हुई गाड़ी<input value={chosen?.vehicle_name||'पहले गाड़ी चुनें'} readOnly required aria-label="Selected vehicle"/></label>
   <BiharRoutePicker booking={booking} onChange={update}/>
   <div className="two"><label>यात्रा की तारीख<input type="date" value={booking.rideDate} min={new Date().toLocaleDateString('en-CA')} onChange={e=>update('rideDate',e.target.value)} required/></label><label>पिकअप का समय<input type="time" value={booking.rideTime} onChange={e=>update('rideTime',e.target.value)} required/></label></div>
