@@ -1,3 +1,4 @@
+import Icon from './Icon.jsx';
 import { money } from '../utils/format.js';
 
 export default function VehicleCard({ vehicle, selected, onSelect }) {
@@ -20,7 +21,7 @@ export default function VehicleCard({ vehicle, selected, onSelect }) {
       <div className="vehicle-card-top"><span className="vehicle-tag">VERIFIED VEHICLE</span><span className="vehicle-seats">{vehicle.seats} seater</span></div>
       <h3>{vehicle.vehicle_name}</h3>
       <strong>{money(vehicle.base_fare)}</strong>
-      <button className="mini primary" type="button" aria-pressed={selected} onClick={event=>{event.stopPropagation();select();}}>{selected?'Selected ✓':'Is gaadi ko chunein'}</button>
+      <button className="mini primary" type="button" aria-pressed={selected} onClick={event=>{event.stopPropagation();select();}}>{selected?<>Selected <Icon name="check" size={15}/></>:'Is gaadi ko chunein'}</button>
     </div>
   </article>;
 }

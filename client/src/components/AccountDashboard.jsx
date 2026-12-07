@@ -1,11 +1,12 @@
+import Icon from './Icon.jsx';
 import CustomerPortal from './customer/CustomerPortal.jsx';
 import DriverPortal from './DriverPortal.jsx';
 import AdminPortal from './AdminPortal.jsx';
 
 const roles=[
-  {id:'customer',number:'01',title:'Customer',description:'Book rides and follow every trip',icon:'↗'},
-  {id:'driver',number:'02',title:'Driver',description:'Login and manage assigned trips',icon:'🚘'},
-  {id:'admin',number:'03',title:'Admin',description:'MD Kaif · Sujeet Kumar — Manage bookings and operations',icon:'⌘'},
+  {id:'customer',number:'01',title:'Customer',description:'Book rides and follow every trip',icon:'user'},
+  {id:'driver',number:'02',title:'Driver',description:'Login and manage assigned trips',icon:'car'},
+  {id:'admin',number:'03',title:'Admin',description:'MD Kaif · Sujeet Kumar — Manage bookings and operations',icon:'shield'},
 ];
 
 function RoleIcon({id}){
@@ -14,7 +15,7 @@ function RoleIcon({id}){
   driver:<><path d="m5 11 1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11"/><path d="M3 11h18v7H3zM6 18v2m12-2v2"/></>,
   admin:<><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></>,
  };
- return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shapes[id]}</svg>;
+ return <Icon name={id==='customer'?'user':id==='driver'?'car':'shield'} size={22}/>;
 }
 
 export default function AccountDashboard(props){
@@ -50,7 +51,7 @@ export default function AccountDashboard(props){
               <span className="account-role-icon"><RoleIcon id={role.id}/></span>
             </button>)}
           </nav>
-          <div className="account-rail-note"><span>●</span><div><b>Private by design</b><small>Each role can access only its permitted workspace.</small></div></div>
+          <div className="account-rail-note"><span><Icon name="shield" size={15}/></span><div><b>Private by design</b><small>Each role can access only its permitted workspace.</small></div></div>
         </aside>
         <main className="account-workspace">
           <div className="account-workspace-head">
