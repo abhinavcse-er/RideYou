@@ -21,6 +21,5 @@ export default function HeroSection({onChooseRole=()=>{}}) {
       <button className="ry-role-card" type="button" onClick={()=>onChooseRole('driver')}><span className="ry-role-symbol"><Icon name="car" size={25}/></span><b>ड्राइवर</b><p>अपनी assigned ride देखें और trip update करें</p><span className="ry-role-action">ड्राइवर लॉगिन <i><Icon name="arrow" size={15}/></i></span></button>
       <button className="ry-role-card" type="button" onClick={()=>onChooseRole('admin')}><span className="ry-role-symbol"><Icon name="shield" size={25}/></span><b>एडमिन</b><p>बुकिंग, गाड़ी और ड्राइवर प्रबंधन</p><span className="ry-role-action">एडमिन लॉगिन <i><Icon name="arrow" size={15}/></i></span></button>
     </div>
-    <div className="ry-location-strip wrap"><span><Icon name="map" size={16}/> अपनी लोकेशन चुनें</span><span className="ry-location-separator"></span><span><Icon name="map" size={16}/> मैप पर लोकेशन देखें <small>Google Maps जोड़ने के बाद उपलब्ध</small></span></div>
   </section>;
 }
