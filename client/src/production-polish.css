@@ -220,3 +220,33 @@ img{max-width:100%}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Premium icon system */
+.ry-icon{display:inline-block;flex:0 0 auto;vertical-align:middle;overflow:visible}
+.ry-brand-mark,.ry-welcome-mark,.ry-role-symbol,.account-role-icon,.panel-icon{display:inline-flex;align-items:center;justify-content:center}
+.ry-mobile-nav a,.ry-mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.ry-mobile-nav .ry-icon{width:21px;height:21px;stroke-width:1.85}
+.ry-mobile-nav small{font-weight:700;letter-spacing:.05px}
+.ry-driver-direct{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.ry-driver-direct .ry-icon{width:16px;height:16px}
+.ry-service-dot{width:7px;height:7px;display:inline-block;flex:none;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 14%,transparent)}
+.ry-role-symbol .ry-icon{width:25px;height:25px}
+.ry-role-action i{display:inline-flex;align-items:center;justify-content:center;font-style:normal}
+.ry-location-strip>span{display:inline-flex;align-items:center;gap:8px}
+.ry-location-strip .ry-icon{color:var(--green)}
+.ry-welcome-close{display:grid;place-items:center}
+.ry-welcome-close .ry-icon{width:18px;height:18px}
+.ry-welcome-actions a b{display:inline-flex;align-items:center;justify-content:center}
+.ry-welcome-actions .ry-icon{width:17px;height:17px}
+.panel-icon .ry-icon,.account-role-icon .ry-icon{width:22px;height:22px}
+.help-faq-item summary .help-chevron{display:inline-flex;align-items:center;justify-content:center;transition:transform .2s ease}
+.help-faq-item[open] summary .help-chevron{transform:rotate(45deg)}
+.help-chevron .ry-icon{width:16px;height:16px}
+.admin-head .mini .ry-icon,.vehicle-refresh-row .mini .ry-icon{margin-right:5px}
+.form .booking-account-chip>span .ry-icon{width:17px;height:17px}
+.submit>span .ry-icon{width:17px;height:17px}
+@media(max-width:760px){
+ .ry-mobile-nav a,.ry-mobile-nav button{min-width:0}
+ .ry-driver-direct{gap:6px}
+}
