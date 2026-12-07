@@ -13,7 +13,7 @@ export default function BookingForm({booking,setBooking,chosen,submitBooking,err
   <label>अतिरिक्त जानकारी <span className="ry-optional">(ज़रूरी नहीं)</span><textarea value={booking.note} onChange={e=>update('note',e.target.value)} maxLength="500" rows="3" placeholder="सामान, रास्ते या किसी खास जरूरत की जानकारी"/></label>
   {error&&<div className="notice error" role="alert">{error}</div>}{notice&&<div className="notice success" role="status">{notice}</div>}
   {reference&&<div className="reference-card"><small>आपकी बुकिंग आईडी</small><strong>{reference}</strong><span>इस नंबर को संभाल कर रखें।</span></div>}
-  <button className="submit booking-submit" disabled={!selected||submitting||!customerToken}>{submitting?'बुकिंग भेजी जा रही है…':'बुकिंग रिक्वेस्ट भेजें'} <span>↗</span></button>
+  <button className="submit booking-submit" disabled={!selected||submitting||!customerToken}>{submitting?'बुकिंग भेजी जा रही है…':'बुकिंग रिक्वेस्ट भेजें'} <span><Icon name="arrow" size={17}/></span></button>
   <small className="privacy">अभी ऑनलाइन पेमेंट नहीं देना है। RideYou Admin उपलब्धता और किराया कन्फर्म करेगा।</small>
  </form>;
 }
