@@ -51,7 +51,7 @@ export default function AccountDashboard(props){
               <span className="account-role-icon"><RoleIcon id={role.id}/></span>
             </button>)}
           </nav>
-          <div className="account-rail-note"><span>●</span><div><b>Private by design</b><small>Each role can access only its permitted workspace.</small></div></div>
+          <div className="account-rail-note"><span><Icon name="shield" size={15}/></span><div><b>Private by design</b><small>Each role can access only its permitted workspace.</small></div></div>
         </aside>
         <main className="account-workspace">
           <div className="account-workspace-head">
