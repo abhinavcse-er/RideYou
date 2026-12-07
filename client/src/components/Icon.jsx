@@ -17,6 +17,7 @@ const paths={
  clock:<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
  route:<><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h2a4 4 0 0 0 4-4v-4a4 4 0 0 1 4-4"/></>,
  phone:<><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></>,
+ heart:<><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></>,
 };
 export default function Icon({name,size=20,strokeWidth=1.8,className='',title}) {
  return <svg className={'ry-icon '+className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden={title?'false':'true'} role={title?'img':undefined}>{title&&<title>{title}</title>}{paths[name]||paths.arrow}</svg>;
