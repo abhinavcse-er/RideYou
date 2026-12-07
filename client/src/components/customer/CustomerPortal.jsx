@@ -68,7 +68,7 @@ export default function CustomerPortal(props) {
       {customerError && <div className="notice error">{customerError}</div>}
       {customerBookings.length ? customerBookings.map(item => <article className="ride-card customer-ride" key={item.reference}>
         <div className="ride-card-head"><span className="panel-kicker">{item.reference}</span><span className="ride-status">{item.status}</span></div>
-        <strong>{item.pickup} <span>→</span> {item.destination}</strong>
+        <strong>{item.pickup} <span><Icon name="arrow" size={15}/></span> {item.destination}</strong>
         <div className="customer-ride-meta"><span>{formatDate(item.ride_at)}</span><span>{item.passengers} passenger(s)</span><span>{item.trip_type}</span></div>
         {item.quoted_fare != null && <><b className="customer-fare">{money(item.quoted_fare)}</b>{item.status === 'quoted' && <button className="mini primary" type="button" onClick={() => acceptCustomerQuote(item.reference)}>Accept fare & confirm</button>}</>}
         {item.pickupOtp && <div className="customer-trip-otp">
@@ -76,7 +76,7 @@ export default function CustomerPortal(props) {
           <strong aria-label="Pickup one-time password">{item.pickupOtp}</strong>
         </div>}
         {item.completionOtp && <div className="customer-trip-otp completion">
-          <div><span className="trip-otp-icon" aria-hidden="true">✓</span><div><b>Trip completion OTP</b><small>Destination pahunchne par Driver ko batayein · valid till {formatDate(item.completionOtpExpiresAt)}</small></div></div>
+          <div><span className="trip-otp-icon" aria-hidden="true"><Icon name="check" size={16}/></span><div><b>Trip completion OTP</b><small>Destination pahunchne par Driver ko batayein · valid till {formatDate(item.completionOtpExpiresAt)}</small></div></div>
           <strong aria-label="Trip completion one-time password">{item.completionOtp}</strong>
         </div>}
         {item.vehicles && <small>Vehicle: {item.vehicles.vehicle_name} · {item.vehicles.registration_number}</small>}
@@ -97,7 +97,7 @@ export default function CustomerPortal(props) {
         <label>Mobile number<input value={loginDetails.phone} onChange={e => setLoginDetails(v => ({ ...v, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))} required pattern="[6-9][0-9]{9}" inputMode="numeric" autoComplete="tel" placeholder="Registered mobile number"/></label>
         <label>6-digit hexadecimal Key<input value={loginDetails.key} onChange={e => setLoginDetails(v => ({ ...v, key: e.target.value.replace(/[^0-9a-f]/gi, '').toUpperCase().slice(0, 6) }))} required minLength="6" maxLength="6" pattern="[0-9A-Fa-f]{6}" autoCapitalize="characters" autoComplete="off" placeholder="e.g. A3F09C"/></label>
         {(formError || customerError) && <div className="notice error" role="alert">{formError || customerError}</div>}
-        <button className="submit" disabled={formBusy || customerBusy}>{formBusy || customerBusy ? 'Please wait…' : 'Login karein'} <span>↗</span></button>
+        <button className="submit" disabled={formBusy || customerBusy}>{formBusy || customerBusy ? 'Please wait…' : 'Login karein'} <span><Icon name="arrow" size={17}/></span></button>
         <p className="account-helper">RideYou Key bhool gaye? Admin/Booking Manager se sampark karein. Verification ke baad nayi Key milegi.</p>
       </form>}
     </>}
