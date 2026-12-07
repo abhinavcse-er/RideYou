@@ -1,0 +1,222 @@
+/* RideYou — production UI polish layer
+   Loaded after the legacy theme so typography, spacing and responsive rules stay consistent. */
+:root{
+  font-family:'DM Sans',Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-synthesis:none;text-rendering:optimizeLegibility;
+  --ry-font:'DM Sans',Inter,ui-sans-serif,system-ui,sans-serif;
+  --ry-display:'Manrope','DM Sans',Inter,ui-sans-serif,sans-serif;
+  --ry-radius:14px;
+  --ry-radius-sm:10px;
+}
+html{scroll-padding-top:92px}
+body,button,input,select,textarea{font-family:var(--ry-font)}
+h1,h2,h3,h4,.logo,.form-title h3,.panel-title h3,.admin-head h3,.admin-card h4{font-family:var(--ry-display)}
+button{font-weight:700}
+img{max-width:100%}
+.section-wrap,.wrap{width:min(1180px,calc(100% - 48px))}
+.app-shell{min-height:100vh}
+.top,.ry-top{min-height:76px}
+.top{gap:clamp(14px,2vw,28px)}
+.main-nav{gap:clamp(14px,2.2vw,28px)}
+.main-nav a{font-size:12px;white-space:nowrap}
+.top-actions{gap:8px}
+.top-link,.top-help-link{min-height:42px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px}
+.logo{letter-spacing:-.6px}
+.mark{flex:0 0 auto}
+.hero{gap:clamp(28px,5vw,64px);padding-block:clamp(42px,6vw,76px)}
+.hero h1{line-height:1.06;letter-spacing:-.045em;text-wrap:balance}
+.intro{font-size:15px;line-height:1.75}
+.hero-visual,.hero-photo{border-radius:18px}
+.cta,.submit,.mini,.top-link,.top-help-link{transition:transform .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+.cta:hover,.submit:not(:disabled):hover,.mini:not(:disabled):hover{transform:translateY(-1px)}
+.vehicle-market,.booking-section,.journey-section,.account-section,.help-section{scroll-margin-top:88px}
+.section-heading,.journey-head,.help-heading{align-items:flex-end}
+.section-heading h2,.journey-head h2,.help-heading h2{line-height:1.12;letter-spacing:-.04em}
+.vehicle-grid{gap:18px}
+.vehicle-card{border-radius:var(--ry-radius);overflow:hidden}
+.vehicle-card>img,.vehicle-placeholder{height:210px}
+.vehicle-card-body{gap:11px;padding:18px}
+.vehicle-card-body h3{line-height:1.3}
+.vehicle-card-body p{line-height:1.6}
+.mini{min-height:40px;padding:10px 14px;border-radius:9px}
+.empty{border-radius:12px;line-height:1.7}
+.booking-grid{gap:clamp(28px,5vw,70px)}
+.booking-copy h2{line-height:1.08;letter-spacing:-.045em}
+.form,.help-form,.help-faq{border-radius:16px}
+.form{gap:16px;padding:clamp(18px,2.5vw,30px)}
+.form-title{align-items:center;gap:12px}
+.form-title h3{line-height:1.25}
+.form label,.owner-form label,.help-form label{gap:8px;line-height:1.45}
+.form input,.form select,.form textarea,
+.owner-form input,.owner-form select,.owner-form textarea,
+.help-form input,.help-form textarea,
+.admin-actions input,.admin-actions select,
+.admin-driver-form input,.admin-driver-form select{
+  width:100%;min-width:0;min-height:48px;padding:12px 14px;
+  border-radius:10px;font-size:14px;line-height:1.4;
+}
+.form textarea,.owner-form textarea,.help-form textarea{min-height:104px}
+.form input::placeholder,.form textarea::placeholder,
+.owner-form input::placeholder,.help-form input::placeholder,.help-form textarea::placeholder{opacity:.78}
+.form input:focus,.form select:focus,.form textarea:focus,
+.owner-form input:focus,.owner-form select:focus,.owner-form textarea:focus,
+.help-form input:focus,.help-form textarea:focus,
+.admin-actions input:focus,.admin-actions select:focus,
+.admin-driver-form input:focus,.admin-driver-form select:focus{
+  outline:none;box-shadow:0 0 0 3px rgba(118,200,147,.15)
+}
+.submit{min-height:50px;padding:14px 18px;border-radius:10px;line-height:1.25}
+.submit:disabled,.mini:disabled{cursor:not-allowed;opacity:.55;transform:none}
+.notice{border-radius:10px;line-height:1.65}
+.reference-card{border-radius:11px}
+.two,.ry-form-grid{align-items:start}
+.journey-steps{gap:14px}
+.journey-steps article{border-radius:12px}
+.account-intro{align-items:flex-end}
+.account-intro h2{line-height:1.08;letter-spacing:-.045em}
+.account-hub{border-radius:18px;grid-template-columns:270px minmax(0,1fr)}
+.account-role-rail{padding:24px 18px}
+.account-role-list{gap:8px}
+.account-role-list button{min-width:0;min-height:68px;border-radius:10px}
+.account-role-copy b{font-size:12px;line-height:1.3}
+.account-role-copy small{font-size:10px;line-height:1.45}
+.account-workspace{min-width:0;padding:clamp(18px,2.5vw,30px)}
+.account-workspace-head{align-items:flex-start;gap:16px}
+.account-workspace-head h3{line-height:1.2}
+.account-workspace-head p{line-height:1.65}
+.account-workspace-content{min-width:0}
+.account-panel{min-width:0}
+.panel-title{align-items:flex-start;gap:14px}
+.panel-title h3{line-height:1.25}
+.panel-title p{line-height:1.6}
+.owner-form{width:100%;max-width:760px}
+.customer-account-bar,.owner-account-status,.admin-session{border-radius:11px}
+.ride-card,.customer-ride{border-radius:12px;padding:16px;gap:10px}
+.ride-card strong{line-height:1.5}
+.customer-booking-heading{gap:12px}
+.admin-shell{gap:18px}
+.admin-head{align-items:flex-end}
+.admin-head h3{line-height:1.15;letter-spacing:-.035em}
+.admin-stats{gap:10px}
+.admin-stats article{border-radius:12px;padding:15px;min-width:0}
+.admin-stats small{font-size:10px;line-height:1.5;min-height:0}
+.admin-stats strong{font-family:var(--ry-display);font-size:25px;line-height:1.15}
+.admin-tabs{gap:8px;padding:4px 2px 9px}
+.admin-tabs button{min-height:42px;border-radius:9px;padding:10px 14px;white-space:nowrap}
+.admin-card{padding:16px;border-radius:12px;gap:12px}
+.admin-card h4{font-size:15px;line-height:1.35}
+.admin-card-top{align-items:flex-start}
+.admin-route{line-height:1.6}
+.admin-meta{gap:8px 14px;line-height:1.6}
+.admin-actions{gap:9px}
+.admin-actions .mini{flex:0 0 auto}
+.admin-driver-form{border-radius:12px;padding:15px;gap:10px}
+.status-pill{line-height:1.25;white-space:nowrap}
+.admin-name-list{border-radius:11px}
+.driver-portal,.admin-portal{min-width:0}
+.driver-panel-heading .driver-panel-mark{flex:0 0 auto}
+.driver-trip-card{border-radius:13px}
+.driver-trip-route>div{min-width:0}
+.driver-trip-route strong,.driver-detail-grid b,.driver-detail-grid a{overflow-wrap:anywhere;line-height:1.5}
+.driver-detail-grid{gap:12px}
+.driver-otp-panel{border-radius:12px}
+.driver-otp-entry{align-items:stretch}
+.driver-otp-entry input{min-width:0;min-height:46px;border-radius:9px}
+.driver-otp-entry button{min-height:46px;border-radius:9px}
+.help-grid{gap:20px}
+.help-faq,.help-form{border-radius:14px}
+.help-faq-item summary{line-height:1.5}
+.footer{gap:14px}
+.footer-links{flex-wrap:wrap;align-items:center}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+@media(max-width:1000px){
+ .account-hub{grid-template-columns:230px minmax(0,1fr)}
+ .account-workspace{padding:22px 20px}
+ .admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ html{scroll-padding-top:78px}
+ .section-wrap,.wrap{width:calc(100% - 32px)}
+ .top{height:68px;min-height:68px;padding-inline:16px}
+ .logo{font-size:19px}
+ .mark{width:38px;height:38px;border-radius:11px}
+ .top-actions{gap:6px}
+ .top-link,.top-help-link{min-height:38px;padding:9px 10px;font-size:10px}
+ .hero{padding:34px 0 44px;gap:23px}
+ .hero h1{font-size:clamp(39px,9vw,54px);letter-spacing:-.045em}
+ .hero-visual,.hero-photo{height:clamp(220px,62vw,310px);border-radius:14px}
+ .intro{font-size:14px;line-height:1.7}
+ .section-heading h2,.journey-head h2{font-size:clamp(30px,7vw,38px)}
+ .vehicle-market{padding:34px 0 54px}
+ .vehicle-grid{grid-template-columns:1fr;gap:12px}
+ .vehicle-card{grid-template-columns:38% minmax(0,1fr)}
+ .vehicle-card>img,.vehicle-placeholder{height:100%;min-height:160px}
+ .vehicle-card-body{min-width:0;padding:13px;gap:8px}
+ .vehicle-card-body h3{font-size:15px}
+ .vehicle-card-body p{font-size:11px}
+ .booking-section,.journey-section,.account-section,.help-section{padding:48px 0}
+ .booking-grid{grid-template-columns:minmax(0,1fr);gap:22px}
+ .booking-copy{position:static}
+ .booking-copy h2{font-size:clamp(36px,9vw,45px)}
+ .form{padding:19px 15px;gap:13px}
+ .form input,.form select,.form textarea,.owner-form input,.owner-form select,.owner-form textarea,.help-form input,.help-form textarea{font-size:16px}
+ .two{grid-template-columns:1fr 1fr;gap:10px}
+ .journey-head,.help-heading{display:block}
+ .journey-head>p,.help-heading>p{margin-top:10px}
+ .journey-steps{grid-template-columns:1fr;gap:9px}
+ .journey-steps article{min-height:0;padding:14px;border-radius:11px}
+ .account-intro{display:block;margin-bottom:22px}
+ .account-intro h2{font-size:clamp(36px,9vw,44px)}
+ .account-hub{grid-template-columns:minmax(0,1fr);border-radius:15px}
+ .account-role-rail{padding:15px}
+ .account-brand-lockup{padding-bottom:14px}
+ .account-role-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .account-role-list button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;min-height:76px;padding:9px 5px;text-align:center}
+ .account-role-number,.account-role-icon{display:none}
+ .account-role-copy{display:grid;gap:3px}
+ .account-role-copy b{font-size:11px}
+ .account-role-copy small{display:block;font-size:9px;line-height:1.3}
+ .account-rail-note{margin-top:12px;padding-top:11px}
+ .account-workspace{padding:17px 14px}
+ .account-workspace-head{gap:8px}
+ .account-workspace-head h3{font-size:20px}
+ .account-workspace-head p{font-size:10px}
+ .account-workspace-content{padding:16px 0 18px}
+ .panel-title{margin-bottom:16px;padding-bottom:13px}
+ .panel-title h3{font-size:17px}
+ .panel-title p{font-size:10px}
+ .admin-head{align-items:flex-start;flex-direction:column}
+ .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-stats article{padding:12px}
+ .admin-stats strong{font-size:22px}
+ .admin-card{padding:13px}
+ .admin-card-top{gap:8px}
+ .admin-actions{align-items:stretch}
+ .admin-actions>*{flex:1 1 100%;width:100%}
+ .admin-actions .mini{width:100%}
+ .admin-driver-form{grid-template-columns:1fr}
+ .admin-session{align-items:flex-start;flex-direction:column}
+ .driver-detail-grid{grid-template-columns:1fr 1fr}
+ .driver-otp-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .help-grid{grid-template-columns:1fr;gap:13px}
+ .footer{padding:18px 0;flex-wrap:wrap}
+ .ry-mobile-nav{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+@media(max-width:430px){
+ .section-wrap,.wrap{width:calc(100% - 26px)}
+ .vehicle-card{grid-template-columns:1fr}
+ .vehicle-card>img,.vehicle-placeholder{height:176px;min-height:0}
+ .two{grid-template-columns:1fr}
+ .account-workspace{padding-inline:11px}
+ .account-role-rail{padding-inline:11px}
+ .account-role-list button{min-height:70px}
+ .account-role-copy small{font-size:8px}
+ .account-security-badge{display:none}
+ .admin-card-top{flex-direction:column}
+ .driver-detail-grid{grid-template-columns:1fr}
+ .driver-otp-entry{grid-template-columns:1fr}
+ .footer-links{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
